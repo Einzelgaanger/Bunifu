@@ -5,6 +5,7 @@ import { useApplicationStatus } from '@/hooks/useApplicationStatus';
 import { useToast } from '@/hooks/use-toast';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { supabase } from '@/integrations/supabase/client';
+import { isDemoEmail } from '@/lib/brand';
 
 interface ApplicationStatusGuardProps {
   children: React.ReactNode;
@@ -54,8 +55,8 @@ const ApplicationStatusGuard = ({ children }: ApplicationStatusGuardProps) => {
 
     if (authLoading || statusLoading || roleLoading) return;
 
-    // Employers bypass application check entirely
-    if (userRole === 'employer') return;
+    // Demo walkthrough + employers bypass application check entirely
+    if (isDemoEmail(user.email) || userRole === 'employer') return;
 
     if (status === undefined || status === null) return;
 

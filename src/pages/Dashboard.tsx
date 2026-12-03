@@ -1,6 +1,9 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { Award, Briefcase, GraduationCap, Users } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { StatCard } from "@/components/shared/StatCard";
 import { WelcomeSection } from "@/components/dashboard/WelcomeSection";
 import { WallOfFameSection } from "@/components/dashboard/WallOfFameSection";
 import { UpcomingSection } from "@/components/dashboard/UpcomingSection";
@@ -58,7 +61,17 @@ const Dashboard = () => {
 
   return (
     <AppLayout>
-      <div className="space-y-6 lg:space-y-8">
+      <div className="portal-page animate-fade-in">
+        <PageHeader
+          title="Dashboard"
+          subtitle="Your campus overview — learning, collaboration, and next steps."
+        />
+        <div className="portal-metrics">
+          <StatCard label="Learning" value="Masomo" icon={GraduationCap} accent="lime" />
+          <StatCard label="Community" value="Ukumbi" icon={Users} accent="forest" />
+          <StatCard label="Careers" value="Ajira" icon={Briefcase} accent="gold" />
+          <StatCard label="Proof" value="Sifa" icon={Award} accent="lime" />
+        </div>
         <ProgressiveReveal staggerIndex={0}>
           <WelcomeSection />
         </ProgressiveReveal>

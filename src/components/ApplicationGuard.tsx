@@ -42,7 +42,7 @@ const ApplicationGuard = ({ children }: ApplicationGuardProps) => {
   // Show loading while checking application status (only for non-approved users)
   if (loading && status !== 'approved') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-dvh flex items-center justify-center bg-background">
         <PageBlockSkeleton />
       </div>
     );

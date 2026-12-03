@@ -235,10 +235,10 @@ export function EnhancedClassroom({ classId, className, onClose }: EnhancedClass
   return (
     <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <Card className="w-full max-w-6xl h-[90vh] shadow-2xl border-0">
-        <CardHeader className="border-b bg-gradient-to-r from-blue-50 to-purple-50">
+        <CardHeader className="border-b bg-gradient-to-r from-[#EFF6FF] to-[#FFF7ED]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] flex items-center justify-center">
                 <BookOpen className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -386,7 +386,7 @@ export function EnhancedClassroom({ classId, className, onClose }: EnhancedClass
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <div className="h-12 w-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg">
+                            <div className="h-12 w-12 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] flex items-center justify-center text-white font-bold text-lg">
                               {index + 1}
                             </div>
                             <div className="flex-1">

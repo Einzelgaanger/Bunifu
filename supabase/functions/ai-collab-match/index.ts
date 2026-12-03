@@ -1,60 +1,59 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { handleOptions, jsonResponse } from "../_shared/cors.ts";
+import { authenticateRequest, createServiceClient, spendCredits } from "../_shared/auth.ts";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const options = handleOptions(req);
+  if (options) return options;
 
   try {
-    const { user_id } = await req.json();
-    if (!user_id) {
-      return new Response(JSON.stringify({ error: "user_id required" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const auth = await authenticateRequest(req);
+    if (auth instanceof Response) return auth;
+
+    const body = await req.json().catch(() => ({}));
+    const userId = body.user_id ?? auth.user.id;
+
+    // Prevent user_id spoofing — must match authenticated user
+    if (userId !== auth.user.id) {
+      return jsonResponse({ error: "Forbidden" }, 403);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const service = createServiceClient();
 
-    // Get the requesting user's profile
-    const { data: myProfile } = await supabase
+    const spend = await spendCredits(service, userId, "ai_collab_match");
+    if (!spend.success) {
+      return jsonResponse({ ...spend, error: "insufficient_credits" }, 402);
+    }
+
+    const { data: myProfile } = await service
       .from("profiles")
       .select("user_id, full_name, skills, soft_skills, career_interests, industry_preferences, bio, university_id, course_id, year")
-      .eq("user_id", user_id)
+      .eq("user_id", userId)
       .single();
 
     if (!myProfile) throw new Error("Profile not found");
 
-    // Get the user's Sifa posts
-    const { data: myAchievements } = await supabase
+    const { data: myAchievements } = await service
       .from("achievements")
       .select("title, description")
-      .eq("user_id", user_id)
+      .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(5);
 
-    // Get other students' profiles (excluding self), preferring same university first
-    const { data: otherProfiles } = await supabase
+    const { data: otherProfiles } = await service
       .from("profiles")
       .select("user_id, full_name, skills, soft_skills, career_interests, industry_preferences, bio, university_id, course_id, year, profile_picture_url, universities!fk_profiles_university(name), courses!fk_profiles_course(name)")
-      .neq("user_id", user_id)
+      .neq("user_id", userId)
       .in("role", ["student", "lecturer"])
       .limit(150);
 
-    // Get other users' achievements
     const otherUserIds = (otherProfiles || []).map((p: any) => p.user_id);
     let otherAchievements: any[] = [];
     if (otherUserIds.length > 0) {
-      const { data } = await supabase
+      const { data } = await service
         .from("achievements")
         .select("user_id, title, description")
         .in("user_id", otherUserIds)
@@ -78,9 +77,7 @@ serve(async (req) => {
     }).join('\n');
 
     if (!otherSummaries) {
-      return new Response(JSON.stringify({ matches: [] }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ matches: [] });
     }
 
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -114,12 +111,8 @@ Return a JSON object with a "matches" array of up to 8 best collaboration matche
     });
 
     if (!aiResponse.ok) {
-      if (aiResponse.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limited" }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      if (aiResponse.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted" }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
+      if (aiResponse.status === 429) return jsonResponse({ error: "Rate limited" }, 429);
+      if (aiResponse.status === 402) return jsonResponse({ error: "AI credits exhausted" }, 402);
       throw new Error(`AI error: ${aiResponse.status}`);
     }
 
@@ -157,13 +150,9 @@ Return a JSON object with a "matches" array of up to 8 best collaboration matche
         };
       });
 
-    return new Response(JSON.stringify({ matches }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ matches, credits_spent: spend.cost, balance: spend.balance });
   } catch (error: any) {
     console.error("Collab match error:", error);
-    return new Response(JSON.stringify({ error: error.message || "Matching failed" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: error.message || "Matching failed" }, 500);
   }
 });

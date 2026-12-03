@@ -38,6 +38,11 @@ export function CollabMatches() {
         body: { user_id: user.id },
       });
       if (error) throw error;
+      if (data?.error === 'insufficient_credits') {
+        toast({ title: "Insufficient credits", description: "Top up via M-Pesa to use AI matching.", variant: "destructive" });
+        navigate('/wallet');
+        return;
+      }
       setMatches(data?.matches || []);
       if (!data?.matches?.length) {
         toast({ title: "No matches found", description: "Complete your profile and post more achievements for better results." });
@@ -65,7 +70,7 @@ export function CollabMatches() {
         <Button
           onClick={findMatches}
           disabled={loading}
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+          className="w-full bg-gradient-to-r from-[#2563EB] to-[#F97316] hover:from-[#1D4ED8] hover:to-[#EA580C]"
         >
           {loading ? (
             <>

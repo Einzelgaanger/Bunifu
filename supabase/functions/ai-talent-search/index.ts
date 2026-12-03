@@ -1,32 +1,45 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { handleOptions, jsonResponse } from "../_shared/cors.ts";
+import { authenticateRequest, createServiceClient, spendCredits } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { sanitizeText } from "../_shared/validate.ts";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const options = handleOptions(req);
+  if (options) return options;
 
   try {
-    const { query, employer_id } = await req.json();
-    if (!query) {
-      return new Response(JSON.stringify({ error: "Query is required" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const auth = await authenticateRequest(req);
+    if (auth instanceof Response) return auth;
+
+    const rate = checkRateLimit(`talent:${auth.user.id}`, 10, 60 * 60 * 1000);
+    if (!rate.allowed) return jsonResponse({ error: "Rate limit exceeded" }, 429);
+
+    const body = await req.json();
+    const query = sanitizeText(body.query, 500);
+    if (!query) return jsonResponse({ error: "Query is required" }, 400);
+
+    const service = createServiceClient();
+
+    const { data: profile } = await service
+      .from("profiles")
+      .select("role")
+      .eq("user_id", auth.user.id)
+      .single();
+
+    if (!profile || !["employer", "admin", "super_admin"].includes(profile.role ?? "")) {
+      return jsonResponse({ error: "Employer account required" }, 403);
+    }
+
+    const spend = await spendCredits(service, auth.user.id, "ai_talent_search");
+    if (!spend.success) {
+      return jsonResponse({ ...spend, error: "insufficient_credits" }, 402);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // Fetch student profiles with rich data
-    const { data: profiles, error: profilesError } = await supabase
+    const { data: profiles, error: profilesError } = await service
       .from("profiles")
       .select(`
         user_id, full_name, email, bio, skills, soft_skills, languages,
@@ -41,100 +54,66 @@ serve(async (req) => {
       .not("full_name", "is", null)
       .limit(200);
 
-    if (profilesError) {
-      console.error("Profiles fetch error:", profilesError);
-      throw profilesError;
-    }
+    if (profilesError) throw profilesError;
 
-    // Fetch recent Sifa achievements
-    const { data: achievements } = await supabase
+    const { data: achievements } = await service
       .from("achievements")
       .select("user_id, title, description, created_at")
       .order("created_at", { ascending: false })
       .limit(500);
 
-    // Build a condensed profile summary for AI
     const achievementsByUser: Record<string, string[]> = {};
-    (achievements || []).forEach((a: any) => {
+    (achievements || []).forEach((a: { user_id: string; title: string; description?: string }) => {
       if (!achievementsByUser[a.user_id]) achievementsByUser[a.user_id] = [];
       if (achievementsByUser[a.user_id].length < 3) {
-        achievementsByUser[a.user_id].push(`${a.title}${a.description ? ': ' + a.description.slice(0, 80) : ''}`);
+        achievementsByUser[a.user_id].push(`${a.title}${a.description ? ": " + a.description.slice(0, 80) : ""}`);
       }
     });
 
-    const candidateSummaries = (profiles || []).map((p: any, i: number) => {
-      const sifa = achievementsByUser[p.user_id] || [];
-      return `[${i}] ${p.full_name} | ${p.universities?.name || 'N/A'} | ${p.courses?.name || 'N/A'} | Year: ${p.year || 'N/A'} | Skills: ${(p.skills || []).join(', ') || 'None listed'} | Soft: ${(p.soft_skills || []).join(', ') || 'N/A'} | Languages: ${(p.languages || []).join(', ') || 'N/A'} | Interests: ${p.career_interests || 'N/A'} | Bio: ${(p.bio || '').slice(0, 100)} | Sifa: ${sifa.join('; ') || 'None'}`;
-    }).join('\n');
+    const candidateSummaries = (profiles || []).map((p: Record<string, unknown>, i: number) => {
+      const uni = p.universities as { name?: string } | null;
+      const course = p.courses as { name?: string } | null;
+      const skills = (p.skills as string[]) || [];
+      const sifa = achievementsByUser[p.user_id as string] || [];
+      return `[${i}] ${p.full_name} | ${uni?.name || "N/A"} | ${course?.name || "N/A"} | Skills: ${skills.join(", ") || "None"} | Sifa: ${sifa.join("; ") || "None"}`;
+    }).join("\n");
 
-    // Ask AI to match
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: `You are a talent matching AI for Bunifu, an African university platform. An employer is searching for candidates. Analyze the candidate profiles and their Sifa (achievement) posts to find the best matches.
-
-Return a JSON object with a "matches" array of up to 10 best matches. For each match include:
-- "index": the candidate index number from the list
-- "score": match percentage 0-100
-- "reason": 1-2 sentence explanation of why they're a good match
-
-Consider: skills match, relevant achievements, university quality, career interests alignment, language fit, and overall profile strength.`,
+            content: `Talent matching AI for Bunifu. Return JSON with "matches" array (index, score, reason). Max 10 matches.`,
           },
-          {
-            role: "user",
-            content: `Employer search: "${query}"\n\nCandidate profiles:\n${candidateSummaries}`,
-          },
+          { role: "user", content: `Search: "${query}"\n\nCandidates:\n${candidateSummaries}` },
         ],
         response_format: { type: "json_object" },
       }),
     });
 
     if (!aiResponse.ok) {
-      if (aiResponse.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limited. Please try again shortly." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (aiResponse.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
+      if (aiResponse.status === 429) return jsonResponse({ error: "Rate limited" }, 429);
+      if (aiResponse.status === 402) return jsonResponse({ error: "AI credits exhausted" }, 402);
       throw new Error(`AI error: ${aiResponse.status}`);
     }
 
     const aiData = await aiResponse.json();
-    let matchResults: any[] = [];
-
-    // Parse response - handle both tool call and JSON response
-    const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
-    if (toolCall?.function?.arguments) {
-      const parsed = JSON.parse(toolCall.function.arguments);
-      matchResults = parsed.matches || [];
-    } else {
-      const content = aiData.choices?.[0]?.message?.content;
-      if (content) {
-        try {
-          const parsed = JSON.parse(content);
-          matchResults = parsed.matches || [];
-        } catch { /* ignore parse error */ }
-      }
+    let matchResults: Array<{ index: number; score: number; reason: string }> = [];
+    const content = aiData.choices?.[0]?.message?.content;
+    if (content) {
+      try { matchResults = JSON.parse(content).matches || []; } catch { /* ignore */ }
     }
 
-    // Map back to full profile data
     const matches = matchResults
-      .filter((m: any) => m.index >= 0 && m.index < (profiles || []).length)
-      .sort((a: any, b: any) => b.score - a.score)
-      .map((m: any) => {
-        const p = (profiles as any[])[m.index];
+      .filter((m) => m.index >= 0 && m.index < (profiles || []).length)
+      .sort((a, b) => b.score - a.score)
+      .map((m) => {
+        const p = (profiles as Record<string, unknown>[])[m.index];
+        const uni = p.universities as { name?: string } | null;
+        const course = p.courses as { name?: string } | null;
         return {
           user_id: p.user_id,
           full_name: p.full_name,
@@ -142,20 +121,16 @@ Consider: skills match, relevant achievements, university quality, career intere
           profile_picture_url: p.profile_picture_url,
           skills: p.skills || [],
           bio: p.bio,
-          university_name: p.universities?.name,
-          course_name: p.courses?.name,
+          university_name: uni?.name,
+          course_name: course?.name,
           match_score: m.score,
           match_reason: m.reason,
         };
       });
 
-    return new Response(JSON.stringify({ matches }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (error: any) {
+    return jsonResponse({ matches, credits_spent: spend.cost, balance: spend.balance });
+  } catch (error) {
     console.error("Talent search error:", error);
-    return new Response(JSON.stringify({ error: error.message || "Search failed" }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: error instanceof Error ? error.message : "Search failed" }, 500);
   }
 });

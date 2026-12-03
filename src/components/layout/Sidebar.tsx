@@ -1,11 +1,10 @@
-import { BookOpen, Info, User, GraduationCap, Shield, LogOut, Video, UserCircle, MessageCircle, Calendar, Briefcase, Mail, GraduationCap as MasomoIcon, Users, Award, Brain } from "lucide-react";
+import { Info, User, Shield, LogOut, UserCircle, MessageCircle, Calendar, Briefcase, Mail, GraduationCap as MasomoIcon, Users, Award, Brain, Wallet } from "lucide-react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   Sidebar as SidebarComponent,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -13,9 +12,6 @@ import {
   SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { ProfilePictureModal } from "@/components/ui/ProfilePictureModal";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Logo from "@/components/ui/Logo";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,9 +31,7 @@ export function Sidebar({ profile }: SidebarProps) {
   const { setOpenMobile } = useSidebar();
 
   const getNavLinkClass = ({ isActive }: { isActive: boolean }) =>
-    isActive 
-      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" 
-      : "hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground";
+    `sidebar-nav-link ${isActive ? "active" : ""}`;
 
   const handleNavClick = (path: string) => {
     // If clicking on the same page, close the sidebar
@@ -94,10 +88,10 @@ export function Sidebar({ profile }: SidebarProps) {
   };
 
   return (
-    <SidebarComponent className="w-64 overflow-hidden">
-      <SidebarHeader className="p-4">
+    <SidebarComponent className="sidebar-glass m-2 w-[15.5rem] overflow-hidden border-0 text-[#111827] xl:w-64 !bg-white">
+      <SidebarHeader className="p-4 border-b border-[#111827]/10">
         <div className="flex items-center justify-center">
-          <Logo size="lg" showText={true} />
+          <Logo size="md" showText={true} />
         </div>
       </SidebarHeader>
 
@@ -280,6 +274,18 @@ export function Sidebar({ profile }: SidebarProps) {
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <NavLink 
+                      to="/wallet" 
+                      className={getNavLinkClass}
+                      onClick={() => handleNavClick("/wallet")}
+                    >
+                      <Wallet className="h-4 w-4" />
+                      <span>Credits Wallet</span>
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <NavLink 
                       to="/info" 
                       className={getNavLinkClass}
                       onClick={() => handleNavClick("/info")}
@@ -303,7 +309,7 @@ export function Sidebar({ profile }: SidebarProps) {
                   <SidebarMenuButton asChild>
                     <Button
                       variant="ghost"
-                      className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+                      className="sidebar-nav-link w-full justify-start !text-red-600 hover:!bg-red-50 hover:!text-red-700"
                       onClick={handleLogout}
                     >
                       <LogOut className="h-4 w-4" />
@@ -317,26 +323,23 @@ export function Sidebar({ profile }: SidebarProps) {
         </div>
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-3 border-t border-[#111827]/10">
         {profile ? (
-          <div className="flex items-center gap-3">
-            <ProfilePictureModal
-              src={profile.profile_picture_url}
-              fallback={profile.full_name?.split(' ').map((n: string) => n[0]).join('').toUpperCase()}
-              alt={profile.full_name}
-              className="h-10 w-10 border-2 border-background shadow-md"
-            />
+          <div className="flex items-center gap-3 rounded-xl bg-[#FFF7ED] p-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#2563EB] text-sm font-bold text-white">
+              {profile.full_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase() || "B"}
+            </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{profile.full_name}</p>
-              <p className="text-xs text-muted-foreground truncate">{profile.email}</p>
+              <p className="text-sm font-semibold text-[#111827] truncate">{profile.full_name}</p>
+              <p className="text-[11px] text-[#6B7280] truncate">{profile.email}</p>
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-muted rounded-full animate-pulse"></div>
-            <div className="flex-1 min-w-0">
-              <div className="h-4 bg-muted rounded animate-pulse mb-1"></div>
-              <div className="h-3 bg-muted rounded animate-pulse w-3/4"></div>
+          <div className="flex items-center gap-3 rounded-xl bg-[#FFF7ED] p-2.5">
+            <div className="h-9 w-9 rounded-md bg-[#FFEDD5] animate-pulse" />
+            <div className="flex-1 min-w-0 space-y-1">
+              <div className="h-3 bg-[#FFEDD5] rounded animate-pulse" />
+              <div className="h-2.5 bg-[#FFEDD5] rounded animate-pulse w-3/4" />
             </div>
           </div>
         )}

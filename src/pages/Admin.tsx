@@ -123,6 +123,37 @@ const Admin = () => {
   const checkAdminStatus = async () => {
     try {
       setLoading(true);
+
+      const { isDemoEmail, DEMO_ACCOUNTS } = await import("@/lib/brand");
+      const { getLocalDemoAccount } = await import("@/lib/demoSession");
+      const demoAccount =
+        getLocalDemoAccount() ||
+        (isDemoEmail(user?.email)
+          ? DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === user.email.toLowerCase())
+          : null);
+      if (demoAccount?.role === "admin") {
+        setIsAdmin(true);
+        setStats({
+          total_users: 0,
+          total_classes: 0,
+          total_join_requests: 0,
+          pending_requests: 0,
+          total_countries: 0,
+          total_universities: 0,
+          total_courses: 0,
+          active_users_today: 0,
+          total_achievements: 0,
+          total_uploads: 0,
+          total_messages: 0,
+          approved_requests: 0,
+          rejected_requests: 0,
+          total_visits: 0,
+          active_today_count: 0,
+        });
+        setActivities([]);
+        return;
+      }
+
       const { data: profile, error } = await supabase
         .from('profiles')
         .select('role')
@@ -394,8 +425,8 @@ const Admin = () => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-        <div className="flex items-center justify-center h-screen">
+      <div className="min-h-dvh bg-gradient-to-br from-gray-50 to-gray-100">
+        <div className="flex items-center justify-center min-h-dvh">
           <div className="text-center">
             <Shield className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Access Denied</h3>
@@ -414,14 +445,14 @@ const Admin = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+      <div className="min-h-dvh bg-gradient-to-br from-gray-50 to-gray-100 p-6">
         <FeedPageSkeleton />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-dvh bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Admin Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -49,7 +49,7 @@ const MyLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white relative overflow-hidden">
+    <div className="min-h-dvh bg-white relative overflow-hidden">
       {/* Animated Background Balls */}
       <div className="absolute inset-0">
         <div className="absolute top-20 left-10 w-24 h-24 bg-blue-400/25 rounded-full animate-float blur-sm"></div>
@@ -58,16 +58,16 @@ const MyLogin = () => {
         <div className="absolute bottom-20 right-10 w-16 h-16 bg-purple-400/25 rounded-full animate-float animation-delay-900 blur-sm"></div>
       </div>
       
-      <div className="relative z-10 min-h-screen flex flex-col justify-center px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 min-h-dvh flex flex-col justify-center px-4 sm:px-6 lg:px-8">
         {/* Logo Section */}
         <div className="text-center mb-8 animate-fade-in">
           <div className="flex justify-center mb-6">
             <Logo size="xl" showText={true} className="scale-150" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2 fredoka-bold">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2 font-bold tracking-tight">
             My Login
           </h1>
-          <p className="text-lg text-gray-600 fredoka-medium">
+          <p className="text-lg text-gray-600 font-medium">
             Simple email and password authentication
           </p>
         </div>
@@ -78,15 +78,15 @@ const MyLogin = () => {
             <CardHeader className="text-center pb-4">
               <div className="space-y-3">
                 <div className="flex justify-center">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] rounded-full flex items-center justify-center">
                     <Shield className="h-6 w-6 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 fredoka-bold">
+                  <h2 className="text-xl font-bold text-gray-900 font-bold tracking-tight">
                     Sign In
                   </h2>
-                  <p className="text-sm text-gray-600 fredoka-medium">
+                  <p className="text-sm text-gray-600 font-medium">
                     Enter your email and password to continue
                   </p>
                 </div>
@@ -96,7 +96,7 @@ const MyLogin = () => {
             <CardContent className="px-5 pb-5">
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-semibold text-gray-700 fredoka-medium">
+                  <Label htmlFor="email" className="text-sm font-semibold text-gray-700 font-medium">
                     Email Address
                   </Label>
                   <div className="relative">
@@ -114,7 +114,7 @@ const MyLogin = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-semibold text-gray-700 fredoka-medium">
+                  <Label htmlFor="password" className="text-sm font-semibold text-gray-700 font-medium">
                     Password
                   </Label>
                   <div className="relative">

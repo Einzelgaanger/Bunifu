@@ -220,7 +220,7 @@ export default function Ukumbi() {
 
   return (
     <AppLayout>
-      <div className="flex-1 flex flex-col h-screen">
+      <div className="flex min-h-0 flex-1 flex-col h-[calc(100dvh-3.5rem-var(--tab-bar-h))] md:h-[calc(100dvh-3.5rem)]">
         {/* Header */}
         <div className="flex items-center gap-4 p-6 border-b bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm">
           <div>
@@ -300,7 +300,7 @@ export default function Ukumbi() {
                           <div className={`relative text-sm leading-snug break-words px-2 py-2 rounded-lg max-w-xs ${
                               isOwn 
                               ? 'bg-gradient-to-r from-orange-100 to-orange-200 text-orange-900 ml-auto' 
-                              : 'bg-gradient-to-r from-purple-100 to-purple-200 text-purple-900 mr-auto'
+                              : 'bg-gradient-to-r from-[#DBEAFE] to-[#EFF6FF] text-[#1E3A8A] mr-auto'
                           }`}>
                             {/* Custom triangle tail for message bubble */}
                             <div className={`absolute top-1 w-0 h-0 ${

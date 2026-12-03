@@ -28,7 +28,7 @@ const LoadingSpinner = ({
 
   if (variant === 'fullscreen') {
     return (
-      <div className={cn("min-h-screen flex items-center justify-center bg-white", className)}>
+      <div className={cn("min-h-dvh flex items-center justify-center bg-white", className)}>
         <div className="text-center">
           <div className={cn(
             "animate-spin rounded-full border-b-2 border-primary mx-auto mb-4",

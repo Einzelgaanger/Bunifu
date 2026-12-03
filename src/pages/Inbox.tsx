@@ -153,6 +153,19 @@ const Inbox = () => {
 
   const fetchUserProfile = async () => {
     try {
+      const { isDemoEmail, DEMO_ACCOUNTS } = await import("@/lib/brand");
+      const { buildDemoProfile, getLocalDemoAccount } = await import("@/lib/demoSession");
+      const demoAccount =
+        getLocalDemoAccount() ||
+        (isDemoEmail(user?.email)
+          ? DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === user!.email!.toLowerCase())
+          : null);
+      if (demoAccount) {
+        setUserProfile(buildDemoProfile(demoAccount));
+        setUserPrivacy("uni");
+        return;
+      }
+
       // First try the full query with inner join
       const { data, error } = await supabase
         .from('profiles')
@@ -632,7 +645,7 @@ const Inbox = () => {
 
   return (
     <AppLayout>
-      <div className="h-[calc(100vh-4rem)] flex">
+      <div className="flex h-[calc(100dvh-3.5rem-var(--tab-bar-h,0px))] min-h-0 w-full max-w-full md:h-[calc(100dvh-3.5rem)]">
         {/* Conversations Sidebar */}
         <div className={`${selectedConversation ? 'hidden md:flex' : 'flex'} w-full md:w-80 border-r bg-background flex-col`}>
           <div className="p-4 border-b">
@@ -828,7 +841,7 @@ const Inbox = () => {
                           <div className={`relative rounded-lg px-2 py-2 ${
                             isOwnMessage 
                               ? 'bg-gradient-to-r from-orange-100 to-orange-200 text-orange-900' 
-                              : 'bg-gradient-to-r from-purple-100 to-purple-200 text-purple-900'
+                              : 'bg-gradient-to-r from-[#DBEAFE] to-[#EFF6FF] text-[#1E3A8A]'
                           }`}>
                             {/* Custom triangle tail for message bubble */}
                             <div className={`absolute top-1 w-0 h-0 ${

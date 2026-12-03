@@ -4,6 +4,8 @@ import { useParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { isDemoEmail, DEMO_ACCOUNTS } from "@/lib/brand";
+import { buildDemoProfile, getLocalDemoAccount } from "@/lib/demoSession";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -94,10 +96,11 @@ interface Profile {
 }
 
 const Profile = () => {
-  const { userId } = useParams<{ userId: string }>();
+  const { userId: userIdParam } = useParams<{ userId: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const userId = userIdParam || user?.id;
   
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -119,7 +122,7 @@ const Profile = () => {
     mentoring_available: false
   });
 
-  const isOwnProfile = user?.id === userId;
+  const isOwnProfile = !!user?.id && user.id === userId;
 
   useEffect(() => {
     if (userId) {
@@ -131,6 +134,22 @@ const Profile = () => {
 
   const fetchProfile = async () => {
     try {
+      const demoAccount =
+        getLocalDemoAccount() ||
+        (isDemoEmail(user?.email)
+          ? DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === user!.email!.toLowerCase())
+          : null);
+      if (demoAccount && (!userIdParam || userIdParam === user?.id)) {
+        const demoProfile = buildDemoProfile(demoAccount);
+        setProfile({
+          ...demoProfile,
+          profile_picture_url: "",
+          created_at: new Date().toISOString(),
+        } as Profile);
+        setLoading(false);
+        return;
+      }
+
       // First get the basic profile data
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
@@ -463,7 +482,7 @@ const Profile = () => {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-2xl font-semibold bg-gradient-to-br from-blue-500 to-purple-500 text-white">
+                      <div className="w-full h-full flex items-center justify-center text-2xl font-semibold bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white">
                         {profile.full_name.split(' ').map((n: string) => n[0]).join('')}
                       </div>
                     )}

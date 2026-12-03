@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAccessToken } from "@/lib/authTokens";
 import {
   TrendingUp, Target, Zap, Users, Briefcase, Award, BookOpen, Lightbulb,
   Calendar, Star, RefreshCw, Sparkles, ChevronRight, ArrowUp, Brain,
@@ -58,26 +59,32 @@ interface InsightsData {
 }
 
 const fetchInsights = async (): Promise<InsightsData> => {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) throw new Error("Not authenticated");
+  const accessToken = await resolveAccessToken();
+  if (!accessToken) throw new Error("Not authenticated");
 
   const { data, error } = await supabase.functions.invoke("student-insights", {
-    headers: { Authorization: `Bearer ${session.access_token}` },
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
 
-  if (error) throw error;
+  if (error) {
+    if (error.message?.includes('402') || data?.error === 'insufficient_credits') {
+      throw new Error('INSUFFICIENT_CREDITS');
+    }
+    throw error;
+  }
+  if (data?.error === 'insufficient_credits') throw new Error('INSUFFICIENT_CREDITS');
   return data as InsightsData;
 };
 
 const Insights = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
 
   const { data: insights, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["student-insights", user?.id],
     queryFn: fetchInsights,
     staleTime: 30 * 60 * 1000, // 30 min
-    enabled: !!user,
+    enabled: !!user && !authLoading,
     retry: 1,
   });
 
@@ -106,11 +113,11 @@ const Insights = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white">
+            <div className="p-2 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#F97316] text-white">
               <Brain className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold fredoka-bold">Maarifa</h1>
+              <h1 className="text-2xl font-bold font-bold tracking-tight">Maarifa</h1>
               <p className="text-sm text-muted-foreground">AI-powered career & academic insights</p>
             </div>
           </div>
@@ -136,7 +143,7 @@ const Insights = () => {
                     <Sparkles className="h-12 w-12 text-purple-500 animate-pulse" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold fredoka-semibold">Analyzing your profile...</h3>
+                    <h3 className="text-lg font-semibold font-semibold">Analyzing your profile...</h3>
                     <p className="text-muted-foreground text-sm mt-1">
                       Looking at your skills, Sifa posts, course, and market trends
                     </p>
@@ -166,9 +173,9 @@ const Insights = () => {
         {insights && !insights.error && (
           <>
             {/* Greeting */}
-            <Card className="border-0 shadow-lg bg-gradient-to-r from-purple-50 to-pink-50">
+            <Card className="border-0 shadow-lg bg-gradient-to-r from-[#EFF6FF] to-[#FFF7ED]">
               <CardContent className="p-6">
-                <p className="text-lg fredoka-medium text-foreground">{insights.greeting}</p>
+                <p className="text-lg font-medium text-foreground">{insights.greeting}</p>
               </CardContent>
             </Card>
 
@@ -176,18 +183,18 @@ const Insights = () => {
             <Card className="border-0 shadow-lg">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg fredoka-semibold flex items-center gap-2">
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
                     <Trophy className="h-5 w-5 text-amber-500" />
                     Career Readiness
                   </CardTitle>
-                  <Badge variant="outline" className="fredoka-medium">
+                  <Badge variant="outline" className="font-medium">
                     {insights.career_readiness_label}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="flex items-end gap-3 mb-3">
-                  <span className={`text-4xl font-bold fredoka-bold ${scoreColor(insights.career_readiness_score)}`}>
+                  <span className={`text-4xl font-bold font-bold tracking-tight ${scoreColor(insights.career_readiness_score)}`}>
                     {insights.career_readiness_score}
                   </span>
                   <span className="text-muted-foreground text-sm mb-1">/100</span>
@@ -201,7 +208,7 @@ const Insights = () => {
 
             {/* Top Insights */}
             <div>
-              <h2 className="text-lg font-semibold fredoka-semibold mb-3 flex items-center gap-2">
+              <h2 className="text-lg font-semibold font-semibold mb-3 flex items-center gap-2">
                 <Lightbulb className="h-5 w-5 text-amber-500" />
                 Your Insights
               </h2>
@@ -220,7 +227,7 @@ const Insights = () => {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <h3 className="font-semibold fredoka-semibold text-sm">{insight.title}</h3>
+                              <h3 className="font-semibold font-semibold text-sm">{insight.title}</h3>
                               <Badge variant="outline" className={`text-xs ${priorityColors[insight.priority] || ""}`}>
                                 {insight.priority}
                               </Badge>
@@ -243,7 +250,7 @@ const Insights = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card className="border-0 shadow-lg">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base fredoka-semibold flex items-center gap-2">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <Flame className="h-4 w-4 text-orange-500" />
                     Trending in Your Field
                   </CardTitle>
@@ -262,7 +269,7 @@ const Insights = () => {
 
               <Card className="border-0 shadow-lg">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base fredoka-semibold flex items-center gap-2">
+                  <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <Target className="h-4 w-4 text-red-500" />
                     Skills to Learn
                   </CardTitle>
@@ -282,7 +289,7 @@ const Insights = () => {
             {/* Weekly Challenge */}
             <Card className="border-0 shadow-lg bg-gradient-to-r from-amber-50 to-orange-50">
               <CardHeader className="pb-2">
-                <CardTitle className="text-base fredoka-semibold flex items-center gap-2">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
                   <Zap className="h-4 w-4 text-amber-600" />
                   This Week's Challenge
                 </CardTitle>
@@ -295,7 +302,7 @@ const Insights = () => {
             {/* Profile Tips */}
             <Card className="border-0 shadow-lg">
               <CardHeader className="pb-2">
-                <CardTitle className="text-base fredoka-semibold flex items-center gap-2">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-blue-500" />
                   Profile Improvement Tips
                 </CardTitle>
@@ -315,7 +322,7 @@ const Insights = () => {
             {/* Motivational Quote */}
             <Card className="border-0 shadow-sm bg-muted/50">
               <CardContent className="p-4 text-center">
-                <p className="text-sm italic text-muted-foreground fredoka-medium">
+                <p className="text-sm italic text-muted-foreground font-medium">
                   "{insights.motivational_quote}"
                 </p>
               </CardContent>

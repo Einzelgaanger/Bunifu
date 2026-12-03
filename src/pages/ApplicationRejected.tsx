@@ -55,7 +55,7 @@ const ApplicationRejected = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white relative overflow-hidden">
+    <div className="min-h-dvh bg-white relative overflow-hidden">
       {/* Animated Background Balls */}
       <div className="absolute inset-0">
         <div className="absolute top-20 left-10 w-24 h-24 bg-red-400/25 rounded-full animate-float blur-sm"></div>
@@ -64,7 +64,7 @@ const ApplicationRejected = () => {
         <div className="absolute bottom-20 right-10 w-16 h-16 bg-pink-400/25 rounded-full animate-float animation-delay-900 blur-sm"></div>
       </div>
 
-      <div className="relative z-10 min-h-screen flex flex-col justify-center px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 min-h-dvh flex flex-col justify-center px-4 sm:px-6 lg:px-8">
         {/* Header with Logo */}
         <div className="text-center mb-8">
           <Logo size="lg" showText={true} className="scale-125 sm:scale-150" />

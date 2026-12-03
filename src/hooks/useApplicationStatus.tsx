@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { isDemoEmail } from '@/lib/brand';
 import { useAuth } from './useAuth';
 
 interface ApplicationStatus {
@@ -49,6 +50,18 @@ export const useApplicationStatus = () => {
     setStatus(prev => ({ ...prev, loading: true, error: null }));
 
     try {
+      // Demo walkthrough accounts skip application gates
+      if (isDemoEmail(user.email)) {
+        setStatus({
+          hasApplication: true,
+          status: 'approved',
+          applicationId: 'demo',
+          loading: false,
+          error: null
+        });
+        return;
+      }
+
       // First check if user has a profile with a class assigned (they're approved)
       const { data: profile, error: profileError } = await supabase
         .from('profiles')

@@ -82,7 +82,7 @@ export function DashboardCardListSkeleton({ rows = 5 }: { rows?: number }) {
 /** Inbox: sidebar + message pane */
 export function InboxPageSkeleton() {
   return (
-    <div className="h-[calc(100vh-4rem)] flex animate-in fade-in duration-200">
+    <div className="h-[calc(100dvh-4rem)] flex animate-in fade-in duration-200">
       <div className="w-full md:w-80 border-r flex flex-col p-4 gap-4">
         <Skeleton className="h-7 w-32 rounded-md" shimmer />
         <Skeleton className="h-10 w-full rounded-md" shimmer />
@@ -203,7 +203,7 @@ export function ProfilePageSkeleton() {
 /** Landing: minimal hero placeholder while auth resolves */
 export function LandingAuthSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex flex-col items-center justify-center gap-6 px-4 animate-in fade-in duration-300">
+    <div className="min-h-dvh bg-gradient-to-b from-slate-50 to-white flex flex-col items-center justify-center gap-6 px-4 animate-in fade-in duration-300">
       <Skeleton className="h-16 w-16 rounded-2xl" shimmer />
       <Skeleton className="h-10 w-48 rounded-lg" shimmer />
       <Skeleton className="h-4 w-64 max-w-full rounded-md" shimmer />

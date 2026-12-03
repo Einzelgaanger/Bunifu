@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import SecurityProvider from "@/components/SecurityProvider";
 import ApplicationStatusGuard from "@/components/ApplicationStatusGuard";
 import AdminGuard from "@/components/AdminGuard";
 import ProfileGuard from "@/components/ProfileGuard";
@@ -12,6 +13,8 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import { FloatingConcernsButton } from "@/components/ui/FloatingConcernsButton";
 import { AuthErrorHandler } from "@/components/AuthErrorHandler";
 import { PWAUpdatePrompt } from "@/components/PWAUpdatePrompt";
+import { NativeAppHandler } from "@/components/NativeAppHandler";
+import { NetworkStatusBanner } from "@/components/NetworkStatusBanner";
 import { SeoManager } from "@/components/SeoManager";
 import { AppShellSkeleton } from "@/components/ui/page-skeletons";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
@@ -25,6 +28,7 @@ import NotFound from "./pages/NotFound";
 
 // Lazy load non-critical pages
 const MyLogin = lazy(() => import("./pages/MyLogin"));
+const DemoLogin = lazy(() => import("./pages/DemoLogin"));
 const RolePicker = lazy(() => import("./pages/RolePicker"));
 const EmployerPortal = lazy(() => import("./pages/EmployerPortal"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -33,6 +37,7 @@ const ApplicationForm = lazy(() => import("./pages/ApplicationForm"));
 const ApplicationStatus = lazy(() => import("./pages/ApplicationStatus"));
 const ApplicationRejected = lazy(() => import("./pages/ApplicationRejected"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const ClassSelection = lazy(() => import("./pages/ClassSelection"));
 const UnitPage = lazy(() => import("./pages/UnitPage"));
 const Info = lazy(() => import("./pages/Info"));
 const Ukumbi = lazy(() => import("./pages/Ukumbi"));
@@ -46,6 +51,7 @@ const Masomo = lazy(() => import("./pages/Masomo"));
 const ClassPage = lazy(() => import("./pages/ClassPage"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Insights = lazy(() => import("./pages/Insights"));
+const Wallet = lazy(() => import("./pages/Wallet"));
 
 // Loading component (lazy route chunks)
 const PageLoader = () => <AppShellSkeleton />;
@@ -83,6 +89,7 @@ const App = () => {
 
   return (
   <QueryClientProvider client={queryClient}>
+      <SecurityProvider>
       <AuthProvider>
         <AuthErrorHandler />
         <TooltipProvider>
@@ -94,7 +101,8 @@ const App = () => {
           onUpdate={handleUpdate}
           onDismiss={dismissUpdate}
         />
-        <div className="min-h-screen overflow-x-hidden">
+        <div className="min-h-dvh">
+          <NetworkStatusBanner />
           <ErrorBoundary>
             <BrowserRouter
               future={{
@@ -103,12 +111,14 @@ const App = () => {
               }}
             >
               <SeoManager />
+              <NativeAppHandler />
               <ProfileGuard>
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route path="/mylogin" element={<MyLogin />} />
+            <Route path="/demo" element={<DemoLogin />} />
             <Route path="/role-picker" element={
               <ProtectedRoute>
                 <RolePicker />
@@ -186,6 +196,13 @@ const App = () => {
             <UnitPage />
           </ProtectedRoute>
         } />
+            <Route path="/profile" element={
+              <ApplicationStatusGuard>
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              </ApplicationStatusGuard>
+            } />
             <Route path="/profile/:userId" element={
               <ApplicationStatusGuard>
                 <ProtectedRoute>
@@ -203,9 +220,13 @@ const App = () => {
             <Route path="/admin/concerns" element={<Navigate to="/admin" replace />} />
             <Route path="/admin/new" element={<Navigate to="/admin" replace />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/class-selection" element={
+            <ProtectedRoute>
+              <ClassSelection />
+            </ProtectedRoute>
+          } />
           <Route path="/application-status" element={<ApplicationStatus />} />
             <Route path="/application" element={<ApplicationForm />} />
-            <Route path="/application-status" element={<ApplicationStatus />} />
             <Route path="/application-rejected" element={<ApplicationRejected />} />
             <Route path="/unit/:unitId" element={
               <ApplicationStatusGuard>
@@ -220,6 +241,11 @@ const App = () => {
                   <Insights />
                 </ProtectedRoute>
               </ApplicationStatusGuard>
+            } />
+            <Route path="/wallet" element={
+              <ProtectedRoute>
+                <Wallet />
+              </ProtectedRoute>
             } />
             <Route path="/info" element={
               <ApplicationStatusGuard>
@@ -241,6 +267,7 @@ const App = () => {
         </div>
         </TooltipProvider>
       </AuthProvider>
+      </SecurityProvider>
   </QueryClientProvider>
   );
 };

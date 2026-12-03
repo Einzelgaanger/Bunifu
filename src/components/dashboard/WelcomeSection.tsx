@@ -124,7 +124,7 @@ export function WelcomeSection() {
 
 
       {/* Character & Rank Showcase */}
-      <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
+      <Card className="bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE] border-[#BFDBFE]">
         <CardContent className="p-4 lg:p-8">
           <div className="flex flex-col lg:flex-row lg:items-stretch lg:justify-between gap-6">
             {/* Character Display - Left */}
@@ -190,7 +190,7 @@ export function WelcomeSection() {
             {/* Video Section - Right */}
             <div className="flex flex-col items-center justify-center lg:flex-1">
               <div className="relative">
-                <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 bg-gradient-to-br from-purple-100 to-pink-100 p-4">
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 bg-gradient-to-br from-[#DBEAFE] to-[#FFEDD5] p-4">
                   <div className="relative rounded-xl overflow-hidden">
                     <VideoPlayer
                       src="/video/BUNIFU WEBSITE VIDEO FINAL.mp4"

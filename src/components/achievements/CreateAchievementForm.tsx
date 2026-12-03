@@ -2,6 +2,9 @@ import { useState, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { createPremiumContent } from "@/lib/walletService";
+import { WalletTopUpDialog, PremiumCostLabel } from "@/components/wallet/WalletTopUpDialog";
+import { useWallet } from "@/hooks/useWallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +37,8 @@ interface CreateAchievementFormProps {
 export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievementFormProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { getCost } = useWallet();
+  const [walletOpen, setWalletOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -170,74 +175,65 @@ export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievement
 
     setIsSubmitting(true);
     try {
-      // Create achievement record
-      const { data: achievement, error: achievementError } = await supabase
-        .from('achievements')
-        .insert({
-          user_id: user.id,
-          title: formData.title.trim(),
-          description: formData.description.trim() || null
-        })
-        .select()
-        .single();
-
-      if (achievementError) throw achievementError;
-
-      // Upload media files
-      const mediaUploads = mediaFiles.map(async (mediaFile, index) => {
-        const mediaUrl = await uploadMediaFile(mediaFile);
-        let thumbnailUrl = null;
-
-        // Generate thumbnail for videos
-        if (mediaFile.type === 'video') {
-          const thumbnailBlob = await generateVideoThumbnail(mediaFile.file);
-          if (thumbnailBlob) {
-            // Upload thumbnail
-            const thumbnailExt = 'jpg';
-            const thumbnailName = `${user.id}-${Date.now()}-thumb-${Math.random().toString(36).substr(2, 9)}.${thumbnailExt}`;
-            const thumbnailPath = `achievements/thumbnails/${thumbnailName}`;
-            
-            const thumbnailFile = new File([thumbnailBlob], thumbnailName, { type: 'image/jpeg' });
-            const { error: thumbError } = await supabase.storage
-              .from('uploads')
-              .upload(thumbnailPath, thumbnailFile);
-
-            if (!thumbError) {
-              const { data: { publicUrl: thumbUrl } } = supabase.storage
+      // Upload media first, then create via premium-action (deducts credits server-side)
+      const uploadedMedia = await Promise.all(
+        mediaFiles.map(async (mediaFile, index) => {
+          const mediaUrl = await uploadMediaFile(mediaFile);
+          let thumbnailUrl = null;
+          if (mediaFile.type === 'video') {
+            const thumbnailBlob = await generateVideoThumbnail(mediaFile.file);
+            if (thumbnailBlob) {
+              const thumbnailName = `${user.id}-${Date.now()}-thumb-${Math.random().toString(36).substr(2, 9)}.jpg`;
+              const thumbnailPath = `achievements/thumbnails/${thumbnailName}`;
+              const thumbnailFile = new File([thumbnailBlob], thumbnailName, { type: 'image/jpeg' });
+              const { error: thumbError } = await supabase.storage
                 .from('uploads')
-                .getPublicUrl(thumbnailPath);
-              thumbnailUrl = thumbUrl;
+                .upload(thumbnailPath, thumbnailFile);
+              if (!thumbError) {
+                const { data: { publicUrl: thumbUrl } } = supabase.storage
+                  .from('uploads')
+                  .getPublicUrl(thumbnailPath);
+                thumbnailUrl = thumbUrl;
+              }
             }
           }
-        }
-
-        // Create media record
-        const { error: mediaError } = await supabase
-          .from('achievement_media')
-          .insert({
-            achievement_id: achievement.id,
+          return {
             media_url: mediaUrl,
             media_type: mediaFile.type,
             thumbnail_url: thumbnailUrl,
-            file_name: mediaFile.file.name,
-            file_size: mediaFile.file.size,
-            duration: mediaFile.type === 'video' ? undefined : null, // TODO: Extract video duration
-            order_index: index
-          });
+            order_index: index,
+          };
+        })
+      );
 
-        if (mediaError) throw mediaError;
+      const result = await createPremiumContent('post_wall', {
+        title: formData.title.trim(),
+        description: formData.description.trim() || null,
+        media: uploadedMedia,
       });
 
-      await Promise.all(mediaUploads);
+      if (!result.success) {
+        if (result.error === 'insufficient_credits') {
+          toast({
+            title: "Insufficient credits",
+            description: `Posting on the wall costs ${getCost('post_wall')} credits. Top up via M-Pesa to continue.`,
+            variant: "destructive",
+          });
+          setWalletOpen(true);
+          return;
+        }
+        throw new Error(result.error ?? 'Failed to post');
+      }
 
-      // Clean up preview URLs
+      const achievement = result.data;
+
       mediaFiles.forEach(mediaFile => {
         URL.revokeObjectURL(mediaFile.preview);
       });
 
       toast({
         title: "Success",
-        description: "Achievement created successfully!",
+        description: `Achievement posted! ${result.credits_spent ?? 0} credits used.`,
       });
 
       onSuccess?.(achievement);
@@ -435,6 +431,7 @@ export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievement
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row justify-end gap-4 pt-6 border-t border-slate-200 dark:border-slate-700">
+          <PremiumCostLabel actionKey="post_wall" />
           <Button
             variant="outline"
             onClick={onCancel}
@@ -462,6 +459,7 @@ export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievement
           </Button>
         </div>
       </div>
+      <WalletTopUpDialog open={walletOpen} onOpenChange={setWalletOpen} requiredCredits={getCost('post_wall')} />
     </div>
   );
 }

@@ -15,6 +15,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { FeedPageSkeleton } from "@/components/ui/page-skeletons";
+import { createPremiumContent } from "@/lib/walletService";
+import { WalletTopUpDialog, PremiumCostLabel } from "@/components/wallet/WalletTopUpDialog";
+import { useWallet } from "@/hooks/useWallet";
 import { 
   Plus, 
   Briefcase, 
@@ -255,6 +258,8 @@ function JobCard({ job }: { job: JobPosting }) {
 export default function Ajira() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { getCost } = useWallet();
+  const [walletOpen, setWalletOpen] = useState(false);
   const [jobPostings, setJobPostings] = useState<JobPosting[]>([]);
   const [myUniversityJobs, setMyUniversityJobs] = useState<JobPosting[]>([]);
   const [allJobs, setAllJobs] = useState<JobPosting[]>([]);
@@ -291,6 +296,10 @@ export default function Ajira() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const fetchJobPostings = useCallback(async () => {
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
     try {
       // First get the current user's university
       const { data: userProfile, error: profileError } = await supabase
@@ -299,7 +308,7 @@ export default function Ajira() {
           university_id,
           country_id
         `)
-        .eq('user_id', user?.id)
+        .eq('user_id', user.id)
         .single();
 
       if (profileError || !userProfile) {
@@ -307,44 +316,38 @@ export default function Ajira() {
         return;
       }
 
-      // Fetch job postings from my university only
-      const { data: myUniJobs, error: myUniError } = await (supabase as any)
-        .from('job_postings')
-        .select(`
+      const jobPostingProfileSelect = `
           *,
-          profiles!inner(
+          profiles!job_postings_created_by_profiles_fkey(
             full_name,
             profile_picture_url,
             university_id,
             country_id,
             universities!fk_profiles_university(
               name,
-              countries!inner(name)
+              countries(name)
             )
           )
-        `)
-        .eq('profiles.university_id', userProfile.university_id)
-        .order('created_at', { ascending: false });
+        `;
 
-      // Fetch all job postings (global, country, and university)
+      // Disambiguate profiles embed (same FK also points at wall_of_fame_mv). Skip
+      // .eq(profiles.university_id) when university_id is null — PostgREST returns 400.
+      let myUniJobs: JobPosting[] = [];
+      if (userProfile.university_id) {
+        const { data, error: myUniError } = await (supabase as any)
+          .from('job_postings')
+          .select(jobPostingProfileSelect)
+          .eq('profiles.university_id', userProfile.university_id)
+          .order('created_at', { ascending: false });
+        if (myUniError) throw myUniError;
+        myUniJobs = (data as JobPosting[]) || [];
+      }
+
       const { data: allJobsData, error: allJobsError } = await (supabase as any)
         .from('job_postings')
-        .select(`
-          *,
-          profiles!inner(
-            full_name,
-            profile_picture_url,
-            university_id,
-            country_id,
-            universities!fk_profiles_university(
-              name,
-              countries!inner(name)
-            )
-          )
-        `)
+        .select(jobPostingProfileSelect)
         .order('created_at', { ascending: false });
 
-      if (myUniError) throw myUniError;
       if (allJobsError) throw allJobsError;
 
       const myUniId = userProfile.university_id;
@@ -482,30 +485,38 @@ export default function Ajira() {
 
       setIsCreating(true);
 
-      const { error } = await (supabase as any)
-        .from('job_postings')
-        .insert({
-          title: formData.title,
-          company: formData.company,
-          description: formData.description,
-          job_type: formData.job_type,
-          location: formData.location,
-          salary_range: formData.salary_range || null,
-          application_deadline: formData.application_deadline,
-          application_url: formData.application_url || null,
-          contact_email: formData.contact_email || null,
-          requirements: formData.requirements,
-          benefits: formData.benefits || null,
-          created_by: user?.id,
-          visibility: formData.visibility,
-          target_countries: formData.visibility === 'country' ? formData.target_countries : null
-        });
+      const result = await createPremiumContent('post_job', {
+        title: formData.title,
+        company: formData.company,
+        description: formData.description,
+        job_type: formData.job_type,
+        location: formData.location,
+        salary_range: formData.salary_range || null,
+        application_deadline: formData.application_deadline,
+        application_url: formData.application_url || null,
+        contact_email: formData.contact_email || null,
+        requirements: formData.requirements,
+        benefits: formData.benefits || null,
+        visibility: formData.visibility,
+        target_countries: formData.visibility === 'country' ? formData.target_countries : null,
+      });
 
-      if (error) throw error;
+      if (!result.success) {
+        if (result.error === 'insufficient_credits') {
+          toast({
+            title: "Insufficient credits",
+            description: `Posting a job costs ${getCost('post_job')} credits. Top up via M-Pesa.`,
+            variant: "destructive",
+          });
+          setWalletOpen(true);
+          return;
+        }
+        throw new Error(result.error);
+      }
 
       toast({
         title: "Success",
-        description: "Job posting created successfully.",
+        description: `Job posted! ${result.credits_spent ?? 0} credits used.`,
       });
 
       setIsCreateDialogOpen(false);
@@ -542,8 +553,11 @@ export default function Ajira() {
   };
 
   useEffect(() => {
-    fetchJobPostings();
     fetchAvailableCountries();
+  }, []);
+
+  useEffect(() => {
+    fetchJobPostings();
   }, [fetchJobPostings]);
 
   useEffect(() => {
@@ -577,7 +591,7 @@ export default function Ajira() {
                 Post Job
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[min(90dvh,100%)] max-w-2xl overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Post a Job Opportunity</DialogTitle>
                 <DialogDescription>
@@ -938,7 +952,7 @@ export default function Ajira() {
 
       {/* Job Details Dialog */}
       <Dialog open={!!selectedJob} onOpenChange={(open) => !open && setSelectedJob(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[min(90dvh,100%)] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedJob?.title}</DialogTitle>
             <DialogDescription>
@@ -1015,6 +1029,7 @@ export default function Ajira() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <WalletTopUpDialog open={walletOpen} onOpenChange={setWalletOpen} requiredCredits={getCost('post_job')} />
     </AppLayout>
   );
 }

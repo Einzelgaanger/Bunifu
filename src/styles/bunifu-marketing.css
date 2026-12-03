@@ -1,0 +1,1334 @@
+/* Bunifu marketing — original white + orange identity */
+
+/* -------------------------------------------------------------------------- */
+/* 1. Root scope & tokens                                                     */
+/* -------------------------------------------------------------------------- */
+
+.bunifu-site {
+  --forest-dark: #2563eb; /* blue primary (legacy token name) */
+  --forest-deep: #1d4ed8;
+  --lime: #f97316; /* orange accent */
+  --lime-bright: #fb923c;
+  --gold: #f59e0b;
+  --ink: #111827;
+  --paper: #ffffff;
+  --paper-warm: #fffbf7;
+  --line: #e5e7eb;
+  --muted: #6b7280;
+  --white-80: rgba(255, 255, 255, 0.82);
+  --white-60: rgba(255, 255, 255, 0.62);
+  --nav-progress: 0;
+
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.bunifu-site .font-display {
+  font-family: Fredoka, system-ui, sans-serif;
+}
+
+.bunifu-site .container {
+  width: 100%;
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.bunifu-site section[id] {
+  scroll-margin-top: 96px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Site nav (.nav — SiteNav.tsx) + .mk-nav alias                           */
+/* -------------------------------------------------------------------------- */
+
+.bunifu-site .nav,
+.bunifu-site .mk-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, calc(var(--nav-progress) * 0.98));
+  border-bottom: 1px solid rgba(227, 231, 224, var(--nav-progress));
+  transition: background-color 0.55s ease, border-color 0.55s ease, box-shadow 0.55s ease;
+}
+
+.bunifu-site .nav.on-hero,
+.bunifu-site .mk-nav.on-hero {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+
+.bunifu-site .nav:not(.on-hero),
+.bunifu-site .mk-nav:not(.on-hero) {
+  --nav-progress: 1;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.bunifu-site .nav-inner,
+.bunifu-site .mk-nav-inner {
+  width: 100%;
+  max-width: 1480px;
+  height: 84px;
+  margin: 0 auto;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Brand lockup */
+.bunifu-site .nav .brand,
+.bunifu-site .mk-nav .mk-brand,
+.bunifu-site .mk-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.bunifu-site .nav .brand-mark,
+.bunifu-site .mk-brand__mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--forest-dark);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.bunifu-site .nav .brand-mark img,
+.bunifu-site .mk-brand__mark img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.bunifu-site .nav .brand-name,
+.bunifu-site .nav .wordmark,
+.bunifu-site .mk-brand__name {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: color-mix(
+    in srgb,
+    #ffffff calc((1 - var(--nav-progress)) * 100%),
+    #111827 calc(var(--nav-progress) * 100%)
+  );
+}
+
+.bunifu-site .nav:not(.on-hero) .brand-name,
+.bunifu-site .nav:not(.on-hero) .wordmark,
+.bunifu-site .mk-nav:not(.on-hero) .mk-brand__name {
+  color: var(--ink);
+}
+
+/* Center links */
+.bunifu-site .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bunifu-site .nav-links a,
+.bunifu-site .nav .nav-link,
+.bunifu-site .nav .drop-toggle {
+  font-size: 15px;
+  font-weight: 500;
+  padding: 9px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: color-mix(
+    in srgb,
+    #ffffff calc((1 - var(--nav-progress)) * 100%),
+    #111827 calc(var(--nav-progress) * 100%)
+  );
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.bunifu-site .nav-links a:hover,
+.bunifu-site .nav .nav-link:hover,
+.bunifu-site .nav .drop-toggle:hover {
+  background: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.14) calc((1 - var(--nav-progress)) * 100%),
+    rgba(0, 0, 0, 0.05) calc(var(--nav-progress) * 100%)
+  );
+}
+
+/* Active link ALWAYS lime fill + ink text */
+.bunifu-site .nav-links a.active,
+.bunifu-site .nav .nav-link.active,
+.bunifu-site .nav .drop-toggle.active {
+  background: var(--lime) !important;
+  color: var(--ink) !important;
+}
+
+.bunifu-site .nav .sign-in {
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  color: color-mix(
+    in srgb,
+    #ffffff calc((1 - var(--nav-progress)) * 100%),
+    #111827 calc(var(--nav-progress) * 100%)
+  );
+}
+
+/* Dropdown */
+.bunifu-site .nav .dropdown,
+.bunifu-site .nav-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  min-width: 240px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 18px 44px rgba(17, 24, 39, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+  z-index: 60;
+}
+
+.bunifu-site .nav .dropdown.open,
+.bunifu-site .nav-dropdown.open,
+.bunifu-site .nav .has-dropdown:hover .dropdown,
+.bunifu-site .nav .has-dropdown:focus-within .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.bunifu-site .nav .dropdown a,
+.bunifu-site .nav-dropdown a {
+  display: block;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.bunifu-site .nav .dropdown a:hover,
+.bunifu-site .nav-dropdown a:hover {
+  background: #f7f8f5;
+}
+
+.bunifu-site .nav .dropdown .d-sub,
+.bunifu-site .nav-dropdown .d-sub {
+  display: block;
+  font-size: 12.5px;
+  color: #5a6b60;
+  margin-top: 2px;
+}
+
+.bunifu-site .nav .caret {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-left: 6px;
+  transition: transform 0.16s ease, margin-top 0.16s ease;
+}
+
+.bunifu-site .nav .drop-toggle.open .caret,
+.bunifu-site .nav .has-dropdown.open .caret {
+  transform: rotate(225deg);
+  margin-top: 2px;
+}
+
+/* Burger */
+.bunifu-site .nav .burger,
+.bunifu-site .burger {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  display: none;
+  place-items: center;
+  background: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.14) calc((1 - var(--nav-progress)) * 100%),
+    rgba(17, 24, 39, 0.08) calc(var(--nav-progress) * 100%)
+  );
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.bunifu-site .nav .nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .bunifu-site .nav-links {
+    display: none;
+  }
+
+  .bunifu-site .nav .burger,
+  .bunifu-site .burger {
+    display: grid;
+  }
+}
+
+/* Mobile sheet */
+.bunifu-site .nav-sheet,
+.bunifu-site .mobile-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--forest-dark);
+  padding: 20px 24px;
+  animation: bunifuFadeIn 0.22s ease;
+  overflow-y: auto;
+}
+
+.bunifu-site .nav-sheet a,
+.bunifu-site .mobile-sheet a {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bunifu-site .nav-sheet .sub,
+.bunifu-site .mobile-sheet .sub {
+  padding-left: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--white-80);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Marketing buttons                                                       */
+/* -------------------------------------------------------------------------- */
+
+.bunifu-site .btn,
+.bunifu-site .mk-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+    transform 0.18s ease;
+  line-height: 1;
+}
+
+.bunifu-site .btn .node,
+.bunifu-site .mk-nav-cta .node {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.bunifu-site .btn-lime,
+.bunifu-site .mk-nav-cta--lime {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.bunifu-site .btn-lime .node,
+.bunifu-site .mk-nav-cta--lime .node {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.bunifu-site .btn-lime:hover,
+.bunifu-site .mk-nav-cta--lime:hover {
+  background: var(--lime-bright);
+  transform: translateY(-1px);
+}
+
+.bunifu-site .btn-dark,
+.bunifu-site .mk-nav-cta--dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+.bunifu-site .btn-dark .node,
+.bunifu-site .mk-nav-cta--dark .node {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.bunifu-site .btn-dark:hover,
+.bunifu-site .mk-nav-cta--dark:hover {
+  background: #183028;
+  transform: translateY(-1px);
+}
+
+.bunifu-site .btn-ghost-dark {
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.bunifu-site .btn-ghost-dark:hover {
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.bunifu-site .btn-ghost-light {
+  background: transparent;
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.bunifu-site .btn-ghost-light:hover {
+  background: var(--lime);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. Hero (.mk-hero)                                                         */
+/* -------------------------------------------------------------------------- */
+
+.bunifu-site .mk-hero {
+  position: relative;
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--forest-deep);
+  color: #FFFFFF;
+}
+
+.bunifu-site .mk-hero__media {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 30%;
+  transform: scale(1.06);
+  animation: bunifuKenBurns 22s ease-out both;
+}
+
+.bunifu-site .mk-hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      105deg,
+      rgba(15, 23, 42, 0.92) 0%,
+      rgba(15, 23, 42, 0.72) 42%,
+      rgba(15, 23, 42, 0.35) 68%,
+      rgba(15, 23, 42, 0.55) 100%
+    ),
+    linear-gradient(0deg, rgba(15, 23, 42, 0.75) 0%, transparent 45%);
+}
+
+.bunifu-site .mk-hero__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.bunifu-site .mk-hero__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: clamp(88px, 14vh, 140px) max(12px, env(safe-area-inset-right, 0px))
+    clamp(40px, 8vh, 72px) max(12px, env(safe-area-inset-left, 0px));
+}
+
+/* Hero eyebrow — guide `.mk-brand`; Index also uses `.mk-label` */
+.bunifu-site .mk-hero .mk-brand,
+.bunifu-site .mk-label {
+  display: block;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(14px, 1.4vw, 18px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 18px;
+}
+
+.bunifu-site .mk-hero__rule {
+  width: 72px;
+  height: 3px;
+  background: var(--lime);
+  margin-bottom: 20px;
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: mkRuleIn 1s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bunifu-site .mk-hero h1 {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: clamp(32px, 6.2vw + 1.2vh, 92px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  max-width: 11ch;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+}
+
+.bunifu-site .mk-hero__sub {
+  max-width: 38ch;
+  font-size: clamp(15px, 1.4vw, 19px);
+  line-height: 1.55;
+  color: rgba(243, 250, 245, 0.78);
+  margin-bottom: 28px;
+}
+
+.bunifu-site .jump,
+.bunifu-site .mk-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Sections                                                                */
+/* -------------------------------------------------------------------------- */
+
+.bunifu-site .mk-section {
+  padding: clamp(48px, 8vw, 96px) 12px;
+}
+
+.bunifu-site .mk-section__inner {
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.bunifu-site .mk-section h2 {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+  max-width: 18ch;
+}
+
+.bunifu-site .mk-section__desc {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 42ch;
+  margin-bottom: 36px;
+  line-height: 1.55;
+}
+
+.bunifu-site .mk-section--forest {
+  background: var(--forest-dark);
+  color: #FFFFFF;
+}
+
+.bunifu-site .mk-section--forest h2 {
+  color: #FFFFFF;
+}
+
+.bunifu-site .mk-section--forest .mk-section__desc {
+  color: rgba(243, 250, 245, 0.72);
+}
+
+.bunifu-site .mk-section--soft {
+  background: #FFFFFF;
+}
+
+.bunifu-site .mk-grid-3 {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .bunifu-site .mk-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.bunifu-site .mk-card {
+  background: #fff;
+  border: 1px solid rgba(17, 24, 39, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bunifu-site .mk-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.1);
+}
+
+.bunifu-site .mk-card .ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(249, 115, 22, 0.18);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+
+.bunifu-site .mk-card h3 {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.bunifu-site .mk-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* --- Problem band --- */
+.bunifu-site .mk-problem {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 70% at 0% 100%, rgba(249, 115, 22, 0.12), transparent 60%),
+    #FFFFFF;
+  padding: clamp(64px, 8vw, 110px) 12px;
+}
+
+.bunifu-site .mk-problem__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1480px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px 64px;
+  align-items: start;
+}
+
+.bunifu-site .mk-problem::before {
+  content: "";
+  position: absolute;
+  left: -8%;
+  top: 18%;
+  width: 42%;
+  height: 64%;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: 40% 60% 55% 45%;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.bunifu-site .mk-problem aside,
+.bunifu-site .mk-problem__aside {
+  border-left: 3px solid var(--lime);
+  padding: 28px 0 0 28px;
+}
+
+.bunifu-site .mk-problem__big {
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(96px, 18vw, 220px);
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  color: rgba(17, 24, 39, 0.05);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+@media (max-width: 900px) {
+  .bunifu-site .mk-problem__inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+/* --- Flow band --- */
+.bunifu-site .mk-flow {
+  position: relative;
+  overflow: hidden;
+  background: var(--forest-dark);
+  color: #FFFFFF;
+  padding: clamp(64px, 8vw, 110px) 12px;
+}
+
+.bunifu-site .mk-flow::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 55%;
+  height: 70%;
+  background: radial-gradient(ellipse at center, rgba(249, 115, 22, 0.16), transparent 65%);
+  pointer-events: none;
+}
+
+.bunifu-site .mk-flow__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.bunifu-site .mk-flow__steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  position: relative;
+  margin-top: 40px;
+}
+
+.bunifu-site .mk-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(249, 115, 22, 0.55),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.bunifu-site .mk-flow__step {
+  position: relative;
+  z-index: 1;
+}
+
+.bunifu-site .mk-flow__disc,
+.bunifu-site .mk-flow .step-disc {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 8px var(--forest-dark);
+  margin-bottom: 18px;
+}
+
+.bunifu-site .mk-flow__step h3 {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #FFFFFF;
+}
+
+.bunifu-site .mk-flow__step p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(243, 250, 245, 0.68);
+}
+
+@media (max-width: 900px) {
+  .bunifu-site .mk-flow__steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bunifu-site .mk-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .bunifu-site .mk-flow__steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Ribbon --- */
+.bunifu-site .mk-ribbon {
+  min-height: 340px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.bunifu-site .mk-ribbon:nth-child(even),
+.bunifu-site .mk-ribbon--reverse {
+  direction: rtl;
+}
+
+.bunifu-site .mk-ribbon:nth-child(even) > *,
+.bunifu-site .mk-ribbon--reverse > * {
+  direction: ltr;
+}
+
+.bunifu-site .mk-ribbon__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(40px, 6vw, 72px) clamp(28px, 4vw, 56px);
+  background: linear-gradient(135deg, #FFF7ED 0%, #fff 55%);
+}
+
+.bunifu-site .mk-ribbon__index {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #EA580C;
+  margin-bottom: 12px;
+}
+
+.bunifu-site .mk-ribbon__media {
+  position: relative;
+  overflow: hidden;
+  min-height: 340px;
+  height: min(520px, 58vh);
+}
+
+.bunifu-site .mk-ribbon__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0 48px 0 48px;
+  box-shadow: 28px 28px 0 rgba(249, 115, 22, 0.35);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bunifu-site .mk-ribbon__media:hover img {
+  transform: scale(1.04);
+}
+
+.bunifu-site .mk-ribbon--forest .mk-ribbon__copy {
+  background: var(--forest-dark);
+  color: #FFFFFF;
+}
+
+.bunifu-site .mk-ribbon--forest .mk-ribbon__media img {
+  border-radius: 48px 0 48px 0;
+  box-shadow: 28px 28px 0 rgba(249, 115, 22, 0.22);
+}
+
+@media (max-width: 720px) {
+  .bunifu-site .mk-ribbon,
+  .bunifu-site .mk-ribbon:nth-child(even),
+  .bunifu-site .mk-ribbon--reverse {
+    grid-template-columns: 1fr;
+    direction: ltr;
+  }
+
+  .bunifu-site .mk-ribbon__media {
+    height: auto;
+    min-height: 260px;
+  }
+
+  .bunifu-site .mk-ribbon__media img,
+  .bunifu-site .mk-ribbon--forest .mk-ribbon__media img {
+    border-radius: 0 32px 0 32px;
+    box-shadow: 16px 16px 0 rgba(249, 115, 22, 0.3);
+  }
+}
+
+/* --- Slash --- */
+.bunifu-site .mk-slash {
+  height: 64px;
+  background: var(--forest-dark);
+  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%);
+  margin-top: -1px;
+}
+
+/* --- CTA band --- */
+.bunifu-site .cta-band,
+.bunifu-site .mk-cta-band {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 80% at 10% 120%, rgba(17, 24, 39, 0.08), transparent 50%),
+    var(--lime);
+  clip-path: polygon(0 8%, 100% 0, 100% 100%, 0 100%);
+  margin-top: -8px;
+  padding: clamp(64px, 8vw, 96px) 12px;
+  color: var(--ink);
+  text-align: center;
+}
+
+.bunifu-site .cta-band::before,
+.bunifu-site .mk-cta-band::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.05);
+  top: -80px;
+  right: 8%;
+  pointer-events: none;
+  animation: bunifuFloat 8s ease-in-out infinite;
+}
+
+.bunifu-site .cta-band h2,
+.bunifu-site .mk-cta-band h2 {
+  position: relative;
+  z-index: 1;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 700;
+  margin-bottom: 12px;
+  max-width: none;
+}
+
+.bunifu-site .cta-band p,
+.bunifu-site .mk-cta-band p {
+  position: relative;
+  z-index: 1;
+  max-width: 40ch;
+  margin: 0 auto 24px;
+  opacity: 0.85;
+}
+
+.bunifu-site .cta-band .btn,
+.bunifu-site .cta-band .mk-nav-cta,
+.bunifu-site .mk-cta-band .btn,
+.bunifu-site .mk-cta-band .mk-nav-cta {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Statement --- */
+.bunifu-site .mk-statement {
+  padding: 110px 12px;
+  background: var(--forest-deep);
+  color: #FFFFFF;
+}
+
+.bunifu-site .mk-statement__inner {
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.bunifu-site .mk-statement p,
+.bunifu-site .mk-statement__text {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: clamp(28px, 4.6vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  max-width: 16ch;
+}
+
+.bunifu-site .mk-statement .lime,
+.bunifu-site .mk-statement span.lime {
+  color: var(--lime);
+}
+
+.bunifu-site .mk-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-top: 56px;
+}
+
+.bunifu-site .mk-metrics > * {
+  background: rgba(17, 24, 39, 0.65);
+  padding: 36px 28px;
+}
+
+@media (max-width: 720px) {
+  .bunifu-site .mk-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Footer --- */
+.bunifu-site footer,
+.bunifu-site .mk-footer {
+  background: var(--forest-dark);
+  color: #fff;
+  padding: 72px 12px 32px;
+}
+
+.bunifu-site .mk-footer__inner,
+.bunifu-site footer .footer-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 40px;
+}
+
+.bunifu-site footer h4,
+.bunifu-site .mk-footer h4 {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 14px;
+}
+
+.bunifu-site footer a,
+.bunifu-site .mk-footer a {
+  display: block;
+  color: var(--white-80);
+  text-decoration: none;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.bunifu-site footer a:hover,
+.bunifu-site .mk-footer a:hover {
+  color: var(--lime);
+}
+
+.bunifu-site .mk-footer__bottom,
+.bunifu-site footer .footer-bottom {
+  max-width: 1480px;
+  margin: 48px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--white-60);
+}
+
+@media (max-width: 900px) {
+  .bunifu-site .mk-footer__inner,
+  .bunifu-site footer .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .bunifu-site .mk-footer__inner,
+  .bunifu-site footer .footer-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .bunifu-site .mk-hero h1 {
+    font-size: clamp(28px, 9vw, 40px);
+    max-width: 12ch;
+  }
+
+  .bunifu-site .mk-hero__sub {
+    font-size: 15px;
+    max-width: 100%;
+  }
+
+  .bunifu-site .jump a,
+  .bunifu-site .mk-hero__ctas a,
+  .bunifu-site .mk-hero__ctas .btn,
+  .bunifu-site .cta-band .btn,
+  .bunifu-site .mk-cta-band .btn {
+    min-height: 44px;
+    padding-inline: 18px;
+  }
+
+  .bunifu-site .mk-ribbon__copy {
+    padding: 28px 16px;
+  }
+
+  .bunifu-site .mk-ribbon__media {
+    min-height: 200px;
+  }
+
+  .bunifu-site .cta-band::before,
+  .bunifu-site .mk-cta-band::before {
+    width: 240px;
+    height: 240px;
+    right: -40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .bunifu-site .nav .wrap,
+  .bunifu-site .mk-hero__inner,
+  .bunifu-site .section-inner {
+    padding-inline: max(12px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* --- Waves (ornament) --- */
+.bunifu-site .mk-waves {
+  pointer-events: none;
+}
+
+.bunifu-site .mk-waves__stroke--a {
+  stroke: #EA580C;
+  stroke-width: 1.6;
+  opacity: 0.38;
+  fill: none;
+}
+
+.bunifu-site .mk-waves__stroke--b {
+  stroke: #7cb88a;
+  stroke-width: 1.35;
+  opacity: 0.32;
+  fill: none;
+}
+
+.bunifu-site .mk-waves__stroke--c {
+  stroke: #a8d4b0;
+  stroke-width: 1.15;
+  opacity: 0.45;
+  fill: none;
+}
+
+.bunifu-site .mk-waves--tl {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.bunifu-site .mk-waves--br {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.bunifu-site .mk-waves path {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+  animation: mk-wave-draw 1.4s ease forwards;
+}
+
+.bunifu-site .mk-waves__stroke--b {
+  animation-delay: 0.12s;
+}
+
+.bunifu-site .mk-waves__stroke--c {
+  animation-delay: 0.24s;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Reveal                                                                  */
+/* -------------------------------------------------------------------------- */
+
+.bunifu-site .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bunifu-site .reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bunifu-site .reveal-delay-1 {
+  transition-delay: 0.08s;
+}
+
+.bunifu-site .reveal-delay-2 {
+  transition-delay: 0.16s;
+}
+
+.bunifu-site .reveal-delay-3 {
+  transition-delay: 0.24s;
+}
+
+.bunifu-site .reveal-delay-4 {
+  transition-delay: 0.32s;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Keyframes                                                               */
+/* -------------------------------------------------------------------------- */
+
+@keyframes bunifuKenBurns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04) translate(-0.6%, -0.4%);
+  }
+}
+
+@keyframes bunifuKenBurnsWide {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes bunifuFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(18px);
+  }
+}
+
+@keyframes bunifuFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bunifuRise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mkRuleIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mk-wave-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. Reduced motion                                                          */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .bunifu-site .mk-hero__media,
+  .bunifu-site .mk-hero__rule,
+  .bunifu-site .cta-band::before,
+  .bunifu-site .mk-cta-band::before,
+  .bunifu-site .mk-waves path,
+  .bunifu-site .nav-sheet,
+  .bunifu-site .mobile-sheet {
+    animation: none !important;
+  }
+
+  .bunifu-site .mk-hero__rule {
+    transform: scaleX(1);
+  }
+
+  .bunifu-site .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .bunifu-site .mk-ribbon__media img {
+    transition: none;
+  }
+
+  .bunifu-site .btn:hover,
+  .bunifu-site .mk-nav-cta:hover {
+    transform: none;
+  }
+}
+
+/* --- Index / guide class aliases (strict port compatibility) --- */
+.bunifu-site .label {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 12px;
+}
+.bunifu-site .label.dark { color: #EA580C; }
+.bunifu-site .mk-problem__big { /* alias */ }
+.bunifu-site .mk-problem__big,
+.bunifu-site .mk-problem__big { }
+.bunifu-site .mk-section--soft { background: #FFFFFF; padding: clamp(48px, 8vw, 96px) 12px; }
+.bunifu-site .mk-section__desc { font-size: 16px; color: var(--muted); max-width: 42ch; margin-bottom: 36px; line-height: 1.55; }
+.bunifu-site .mk-grid-3 { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 768px) {
+  .bunifu-site .mk-grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.bunifu-site .mk-card .ic {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(249, 115, 22, 0.18);
+  color: var(--ink); display: grid; place-items: center; margin-bottom: 14px;
+}
+.bunifu-site .mk-footer__grid {
+  display: grid; gap: 40px; grid-template-columns: 1.4fr 1fr 1fr 1fr;
+}
+@media (max-width: 900px) {
+  .bunifu-site .mk-footer__grid { grid-template-columns: 1fr 1fr; }
+}
+.bunifu-site .mk-ribbon__row--flip { /* even rows reverse */ }
+.bunifu-site .mk-ribbon__row--flip .mk-ribbon__copy { order: 2; }
+.bunifu-site .mk-ribbon__row--flip .mk-ribbon__media { order: 1; }
+.bunifu-site .mk-metrics {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: rgba(255,255,255,0.08); margin-top: 48px;
+}
+.bunifu-site .mk-metrics__cell {
+  background: rgba(17,24,39,0.65); padding: 36px 28px;
+}
+.bunifu-site .mk-metrics__cell strong {
+  display: block; font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 22px; color: #FFFFFF; margin-bottom: 6px;
+}
+.bunifu-site .mk-metrics__cell span { font-size: 13px; color: rgba(243,250,245,0.68); }
+.bunifu-site .mk-statement__text {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: clamp(28px, 4.6vw, 56px); font-weight: 700;
+  max-width: 16ch; color: #FFFFFF; letter-spacing: -0.03em; line-height: 1.15;
+}
+.bunifu-site .mk-statement__text span { color: var(--lime); }
+.bunifu-site .btn-ghost-light { /* alias of btn-ghost-light */ }

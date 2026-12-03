@@ -4,6 +4,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { createPremiumContent } from "@/lib/walletService";
+import { WalletTopUpDialog } from "@/components/wallet/WalletTopUpDialog";
+import { useWallet } from "@/hooks/useWallet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -34,6 +37,8 @@ interface TalentMatch {
 export default function EmployerPortal() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { getCost } = useWallet();
+  const [walletOpen, setWalletOpen] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<TalentMatch[]>([]);
@@ -83,9 +88,14 @@ export default function EmployerPortal() {
     setSearchResults([]);
     try {
       const { data, error } = await supabase.functions.invoke("ai-talent-search", {
-        body: { query: searchQuery, employer_id: user?.id },
+        body: { query: searchQuery },
       });
       if (error) throw error;
+      if (data?.error === 'insufficient_credits') {
+        toast({ title: "Insufficient credits", description: "Top up via M-Pesa to use AI talent search.", variant: "destructive" });
+        setWalletOpen(true);
+        return;
+      }
       setSearchResults(data?.matches || []);
       if (!data?.matches?.length) {
         toast({ title: "No matches", description: "Try broadening your search criteria." });
@@ -105,9 +115,7 @@ export default function EmployerPortal() {
     }
     setIsPostingJob(true);
     try {
-      const { error } = await supabase.from("employer_ads").insert({
-        employer_name: profile?.full_name || "Employer",
-        employer_email: user?.email || "",
+      const result = await createPremiumContent("post_employer_ad", {
         company_name: jobForm.company_name,
         ad_title: jobForm.ad_title,
         ad_description: jobForm.ad_description,
@@ -117,11 +125,16 @@ export default function EmployerPortal() {
         application_url: jobForm.application_url,
         contact_email: jobForm.contact_email,
         target_skills: jobForm.target_skills,
-        status: "pending",
-        is_paid: false,
       });
-      if (error) throw error;
-      toast({ title: "Job posted!", description: "Your listing is pending review. Payment will activate it." });
+      if (!result.success) {
+        if (result.error === "insufficient_credits") {
+          toast({ title: "Insufficient credits", description: `Employer listings cost ${getCost('post_employer_ad')} credits.`, variant: "destructive" });
+          setWalletOpen(true);
+          return;
+        }
+        throw new Error(result.error);
+      }
+      toast({ title: "Job posted!", description: `Listing is live. ${result.credits_spent ?? 0} credits used.` });
       setJobForm({ ad_title: "", ad_description: "", company_name: profile?.company_name || "", ad_type: "job", location: "", salary_range: "", application_url: "", contact_email: profile?.email || "", target_skills: [], skillInput: "" });
       fetchMyAds();
     } catch (error) {
@@ -144,26 +157,26 @@ export default function EmployerPortal() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold fredoka-bold flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-bold font-bold tracking-tight flex items-center gap-2">
               <Building className="h-7 w-7 text-orange-600" />
               Employer Portal
             </h1>
-            <p className="text-muted-foreground mt-1 fredoka-medium">
+            <p className="text-muted-foreground mt-1 font-medium">
               Find talent, post jobs, and connect with top students
             </p>
           </div>
         </div>
 
         <Tabs defaultValue="search" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="search" className="flex items-center gap-2">
-              <Brain className="h-4 w-4" /> AI Search
+          <TabsList className="grid h-auto w-full grid-cols-3 gap-1 p-1">
+            <TabsTrigger value="search" className="min-h-11 flex-col gap-1 px-1 py-2 text-[11px] sm:flex-row sm:gap-2 sm:text-sm sm:px-3">
+              <Brain className="h-4 w-4 shrink-0" /> <span className="truncate">AI Search</span>
             </TabsTrigger>
-            <TabsTrigger value="post" className="flex items-center gap-2">
-              <Plus className="h-4 w-4" /> Post Job
+            <TabsTrigger value="post" className="min-h-11 flex-col gap-1 px-1 py-2 text-[11px] sm:flex-row sm:gap-2 sm:text-sm sm:px-3">
+              <Plus className="h-4 w-4 shrink-0" /> <span className="truncate">Post Job</span>
             </TabsTrigger>
-            <TabsTrigger value="listings" className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4" /> My Listings
+            <TabsTrigger value="listings" className="min-h-11 flex-col gap-1 px-1 py-2 text-[11px] sm:flex-row sm:gap-2 sm:text-sm sm:px-3">
+              <Briefcase className="h-4 w-4 shrink-0" /> <span className="truncate">My Listings</span>
             </TabsTrigger>
           </TabsList>
 
@@ -359,6 +372,7 @@ export default function EmployerPortal() {
           </TabsContent>
         </Tabs>
       </div>
+      <WalletTopUpDialog open={walletOpen} onOpenChange={setWalletOpen} requiredCredits={getCost('post_employer_ad')} />
     </AppLayout>
   );
 }

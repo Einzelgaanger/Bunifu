@@ -87,6 +87,7 @@ const Masomo = () => {
   const [activeTab, setActiveTab] = useState('my-classes');
   const [selectedClassForTransfer, setSelectedClassForTransfer] = useState<UserClass | null>(null);
   const [selectedClassForCodeManagement, setSelectedClassForCodeManagement] = useState<UserClass | null>(null);
+  const showPageSkeleton = usePerceivedLoading(loading, 200);
 
   useEffect(() => {
     if (user) {
@@ -465,10 +466,16 @@ const Masomo = () => {
 
         {/* Main Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="my-classes">My Classes</TabsTrigger>
-            <TabsTrigger value="requests">Join Requests</TabsTrigger>
-            <TabsTrigger value="my-requests">My Requests</TabsTrigger>
+          <TabsList className="flex h-auto w-full flex-wrap gap-1 p-1 sm:grid sm:grid-cols-3">
+            <TabsTrigger value="my-classes" className="flex min-h-11 flex-1 flex-col gap-1 px-2 py-2 text-[11px] sm:flex-row sm:text-sm sm:px-3">
+              My Classes
+            </TabsTrigger>
+            <TabsTrigger value="requests" className="flex min-h-11 flex-1 flex-col gap-1 px-2 py-2 text-[11px] sm:flex-row sm:text-sm sm:px-3">
+              Join Requests
+            </TabsTrigger>
+            <TabsTrigger value="my-requests" className="flex min-h-11 flex-1 flex-col gap-1 px-2 py-2 text-[11px] sm:flex-row sm:text-sm sm:px-3">
+              My Requests
+            </TabsTrigger>
           </TabsList>
 
           {/* My Classes Tab */}
@@ -656,7 +663,7 @@ const Masomo = () => {
 
         {/* Create Class Dialog */}
         <Dialog open={isCreateClassOpen} onOpenChange={setIsCreateClassOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-h-[min(90dvh,100%)] max-w-4xl overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Class</DialogTitle>
               <DialogDescription>

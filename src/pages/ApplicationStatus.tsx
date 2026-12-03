@@ -103,7 +103,7 @@ const ApplicationStatus = () => {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-dvh bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <LoadingSpinner message="Loading application status..." />
       </div>
     );
@@ -111,7 +111,7 @@ const ApplicationStatus = () => {
 
   if (!application) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-dvh bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <Card className="max-w-md mx-auto">
           <CardContent className="text-center p-8">
             <h2 className="text-xl font-semibold mb-4">No Application Found</h2>
@@ -165,7 +165,7 @@ const ApplicationStatus = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-dvh bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <Logo className="h-16 w-16 mx-auto mb-4" />

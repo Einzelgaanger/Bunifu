@@ -2,10 +2,14 @@ import { useState, useEffect, createContext, useContext } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { ClientHeader } from "@/components/layout/ClientHeader";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppShellSkeleton } from "@/components/ui/page-skeletons";
+import { BRAND_IMAGES, isDemoEmail, DEMO_ACCOUNTS } from "@/lib/brand";
+import { buildDemoProfile, getLocalDemoAccount } from "@/lib/demoSession";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -27,6 +31,7 @@ export const useProfile = () => {
 export function AppLayout({ children, showHeader = false, HeaderComponent }: AppLayoutProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -42,6 +47,18 @@ export function AppLayout({ children, showHeader = false, HeaderComponent }: App
 
   const fetchProfile = async () => {
     if (!user) return;
+
+    const demoAccount =
+      getLocalDemoAccount() ||
+      (isDemoEmail(user.email)
+        ? DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === user.email!.toLowerCase())
+        : null);
+
+    if (demoAccount && (getLocalDemoAccount() || user.app_metadata?.provider === "demo")) {
+      setProfile(buildDemoProfile(demoAccount));
+      setLoading(false);
+      return;
+    }
     
     try {
       // Use maybeSingle instead of single to handle missing profiles gracefully
@@ -160,13 +177,30 @@ export function AppLayout({ children, showHeader = false, HeaderComponent }: App
   return (
     <ProfileContext.Provider value={profile}>
       <SidebarProvider>
-        <div className="h-screen flex w-full bg-background overflow-hidden">
+        <div className="portal-shell relative flex h-[100dvh] w-full overflow-hidden">
+          <div className="portal-backdrop" aria-hidden>
+            <img
+              src={BRAND_IMAGES.portalBackdrop}
+              alt=""
+              className="portal-backdrop__media"
+            />
+            <div className="portal-backdrop__veil" />
+          </div>
           <Sidebar profile={profile} />
-          <main className="flex-1 flex flex-col overflow-hidden">
-            <ClientHeader />
-            <div className="flex-1 p-4 lg:p-6 space-y-4 lg:space-y-6 overflow-y-auto overflow-x-hidden">
-              {children}
+          <main className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden p-2 sm:p-3 lg:p-4">
+            <div className="content-canvas flex min-h-0 flex-1 flex-col overflow-hidden">
+              <ClientHeader />
+              <div
+                className={`portal-page flex-1 min-w-0 overflow-y-auto overflow-x-clip scroll-touch p-3 sm:p-4 ${
+                  isMobile
+                    ? "pb-[calc(var(--tab-bar-h)+var(--safe-area-bottom)+0.75rem)]"
+                    : ""
+                }`}
+              >
+                {children}
+              </div>
             </div>
+            <MobileBottomNav />
           </main>
         </div>
       </SidebarProvider>

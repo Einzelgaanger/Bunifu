@@ -242,7 +242,7 @@ export function ProfilePictureUpload({
             className="object-cover"
             style={{ borderRadius: '20%' }} // Smooth rounded corners, not perfect circle
           />
-          <AvatarFallback className="text-lg font-semibold bg-gradient-to-br from-blue-500 to-purple-500 text-white">
+          <AvatarFallback className="text-lg font-semibold bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white">
             {user?.email?.charAt(0).toUpperCase() || 'U'}
           </AvatarFallback>
         </Avatar>

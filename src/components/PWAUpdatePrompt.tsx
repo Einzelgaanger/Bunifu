@@ -21,12 +21,12 @@ export function PWAUpdatePrompt({
   if (!updateAvailable || !isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-sm">
+    <div className="safe-fixed-toast fixed z-50 mx-auto max-w-sm sm:left-auto sm:mx-0">
       <Card className="border-2 border-blue-200 bg-blue-50 shadow-lg">
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <CardTitle className="text-lg font-bold text-blue-800 flex items-center gap-2">
-              <Download className="h-5 w-5" />
+              <Download className="h-5 w-5 shrink-0" />
               Update Available
             </CardTitle>
             <Button
@@ -36,7 +36,7 @@ export function PWAUpdatePrompt({
                 setIsVisible(false);
                 onDismiss();
               }}
-              className="h-6 w-6 p-0 hover:bg-blue-100"
+              className="touch-target h-11 w-11 shrink-0 p-0 hover:bg-blue-100"
             >
               <X className="h-4 w-4" />
             </Button>

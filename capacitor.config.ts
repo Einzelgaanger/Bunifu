@@ -1,29 +1,39 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.41e6b41ee506422db0ca1b8420a68a48',
+  appId: 'world.bunifu.app',
   appName: 'Bunifu',
   webDir: 'dist',
-  server: {
-    // Hot-reload from the Lovable sandbox preview during development.
-    // Remove the `url` field before building a production binary for the stores.
-    url: 'https://41e6b41e-e506-422d-b0ca-1b8420a68a48.lovableproject.com?forceHideBadge=true',
-    cleartext: true,
-  },
   ios: {
     contentInset: 'always',
+    scheme: 'Bunifu',
   },
   android: {
-    allowMixedContent: true,
+    allowMixedContent: false,
+    buildOptions: {
+      keystorePath: undefined,
+      keystoreAlias: undefined,
+    },
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1500,
-      backgroundColor: '#ffffff',
+      launchShowDuration: 2000,
+      launchAutoHide: true,
+      backgroundColor: '#2563eb',
+      androidSplashResourceName: 'splash',
+      androidScaleType: 'CENTER_CROP',
       showSpinner: false,
+      splashFullScreen: true,
+      splashImmersive: true,
     },
     StatusBar: {
-      style: 'DEFAULT',
+      style: 'LIGHT',
+      backgroundColor: '#2563eb',
+    },
+    Keyboard: {
+      resize: 'body',
+      style: 'DARK',
+      resizeOnFullScreen: true,
     },
   },
 };

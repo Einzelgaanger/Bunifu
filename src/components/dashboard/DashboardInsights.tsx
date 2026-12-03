@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAccessToken } from "@/lib/authTokens";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Brain, TrendingUp, Sparkles, Calendar, Users, Loader2, RefreshCw } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
 interface Insight {
@@ -17,24 +16,47 @@ interface Insight {
 }
 
 export function DashboardInsights() {
-  const { user } = useAuth();
-  const { toast } = useToast();
+  const { user, session, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [insights, setInsights] = useState<Insight[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
 
+  useEffect(() => {
+    setHasLoaded(false);
+    setInsights([]);
+  }, [user?.id]);
+
   const fetchInsights = async () => {
     if (!user) return;
     setLoading(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error("Not authenticated");
+      const accessToken = await resolveAccessToken(session);
+      if (!accessToken) {
+        setInsights([
+          {
+            type: "tip",
+            title: "Sign in required",
+            description: "Refresh the page or sign in again to load AI insights.",
+            relevance: "",
+          },
+        ]);
+        setHasLoaded(true);
+        return;
+      }
 
       const { data, error } = await supabase.functions.invoke("student-insights", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: { user_id: user.id },
       });
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes('402') || data?.error === 'insufficient_credits') {
+          setInsights([{ type: "tip", title: "Credits required", description: "Load credits via M-Pesa to unlock AI insights.", relevance: "" }]);
+          setHasLoaded(true);
+          return;
+        }
+        throw error;
+      }
       
       // If we get structured insights (from the JSON response)
       if (data?.top_insights && Array.isArray(data.top_insights)) {
@@ -72,8 +94,9 @@ export function DashboardInsights() {
   };
 
   useEffect(() => {
-    if (user && !hasLoaded) fetchInsights();
-  }, [user]);
+    if (authLoading || !user || hasLoaded) return;
+    void fetchInsights();
+  }, [authLoading, user, hasLoaded]);
 
   const typeIcon = (type: string) => {
     switch (type) {

@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { SECURITY_HEADERS } from './src/lib/security';
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
@@ -17,6 +18,7 @@ export default defineConfig(({ mode }) => ({
       'X-XSS-Protection': '1; mode=block',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+      'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'],
     },
   },
   preview: {
@@ -36,6 +38,7 @@ export default defineConfig(({ mode }) => ({
       'X-XSS-Protection': '1; mode=block',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+      'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'],
     },
   },
   plugins: [
@@ -48,19 +51,30 @@ export default defineConfig(({ mode }) => ({
         name: 'Bunifu - The University Ecosystem',
         short_name: 'Bunifu',
         description: 'The complete university platform where students learn, connect, and launch careers. Gamified learning, real-time collaboration, and direct access to employers.',
-        theme_color: '#ffffff',
+        theme_color: '#2563eb',
         background_color: '#ffffff',
         display: 'standalone',
+        orientation: 'portrait-primary',
+        start_url: '/',
+        scope: '/',
         icons: [
           {
             src: '/icon-192x192.png',
             sizes: '192x192',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any'
           },
           {
             src: '/icon-512x512.png',
             sizes: '512x512',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: '/icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable'
           }
         ]
       },

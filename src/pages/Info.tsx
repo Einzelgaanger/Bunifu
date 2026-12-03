@@ -34,7 +34,7 @@ class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <AppLayout>
-          <div className="min-h-screen flex items-center justify-center">
+          <div className="min-h-dvh flex items-center justify-center">
             <Card className="w-full max-w-md">
               <CardHeader>
                 <CardTitle className="text-red-600">Error Loading Info Page</CardTitle>

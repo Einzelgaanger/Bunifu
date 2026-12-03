@@ -70,10 +70,10 @@ export function FloatingConcernsButton() {
   return (
     <>
       {/* Floating Button */}
-      <div className="fixed top-3/4 right-6 z-50 transform -translate-y-1/2">
+      <div className="safe-fixed-fab fixed z-50 sm:bottom-auto sm:top-[72%] sm:right-6 sm:translate-y-0">
         <Button
           onClick={() => setIsOpen(true)}
-          className="rounded-full w-10 h-10 p-0 bg-red-500 hover:bg-red-600 shadow-lg hover:shadow-xl transition-all duration-200"
+          className="touch-target rounded-full h-11 w-11 p-0 bg-red-500 hover:bg-red-600 shadow-lg hover:shadow-xl transition-all duration-200"
           style={{ backgroundColor: '#dc2626' }}
           title="Share concerns or ideas"
         >
@@ -83,10 +83,10 @@ export function FloatingConcernsButton() {
 
       {/* Popup Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <Card className="w-full max-w-md bg-white shadow-2xl">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
+          <Card className="flex max-h-[min(90dvh,100%)] w-full max-w-md flex-col overflow-hidden rounded-b-none rounded-t-2xl bg-white shadow-2xl sm:rounded-lg">
+            <CardHeader className="shrink-0 pb-3">
+              <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-lg font-semibold">
                   Share Your Concerns
                 </CardTitle>
@@ -94,7 +94,7 @@ export function FloatingConcernsButton() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsOpen(false)}
-                  className="h-8 w-8 p-0"
+                  className="touch-target h-11 w-11 shrink-0 p-0"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -104,14 +104,14 @@ export function FloatingConcernsButton() {
               </p>
             </CardHeader>
             
-            <CardContent>
+            <CardContent className="min-h-0 flex-1 overflow-y-auto pb-[max(1rem,var(--safe-area-bottom))]">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Type your concerns, ideas, or feedback here... (Press Enter to send)"
-                  className="min-h-32 resize-none"
+                  className="min-h-32 resize-none text-base"
                   disabled={sending}
                   autoFocus
                 />

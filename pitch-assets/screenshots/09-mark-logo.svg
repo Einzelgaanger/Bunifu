@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Bunifu">
+  <!-- Open book + orange node — original Bunifu white/orange identity -->
+  <rect width="40" height="40" rx="10" fill="#F97316"/>
+  <path
+    d="M20 11.5c-5.2-2.4-9.2-1.6-11.5.2v16.2c2.6-1.8 6.8-2.6 11.5-.6"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M20 11.5c5.2-2.4 9.2-1.6 11.5.2v16.2c-2.6-1.8-6.8-2.6-11.5-.6"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M20 12v15.5"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+  <circle cx="30.5" cy="10.5" r="3.2" fill="#FFFFFF"/>
+</svg>

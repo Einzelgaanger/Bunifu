@@ -1,61 +1,71 @@
-import React from 'react';
+import { BunifuMark } from "@/components/brand/BunifuMark";
+import { BRAND } from "@/lib/brand";
+import { cn } from "@/lib/utils";
 
 interface LogoProps {
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: "sm" | "md" | "lg" | "xl";
   showText?: boolean;
   className?: string;
-  variant?: 'default' | 'white';
+  variant?: "default" | "white";
 }
 
-const Logo: React.FC<LogoProps> = ({ size = 'md', showText = false, className = '', variant = 'default' }) => {
-  const sizeClasses = {
-    sm: 'h-8 w-8',
-    md: 'h-12 w-12',
-    lg: 'h-16 w-16',
-    xl: 'h-20 w-20'
-  };
+const markSize = {
+  sm: "h-8 w-8",
+  md: "h-10 w-10",
+  lg: "h-14 w-14",
+  xl: "h-16 w-16",
+} as const;
 
-  const textSizes = {
-    sm: 'text-sm',
-    md: 'text-base',
-    lg: 'text-lg',
-    xl: 'text-xl'
-  };
+const textSizes = {
+  sm: "text-sm",
+  md: "text-base",
+  lg: "text-lg",
+  xl: "text-xl",
+} as const;
 
-  const subtitleSizes = {
-    sm: 'text-xs',
-    md: 'text-xs',
-    lg: 'text-sm',
-    xl: 'text-sm'
-  };
+const subtitleSizes = {
+  sm: "text-[10px]",
+  md: "text-[11px]",
+  lg: "text-xs",
+  xl: "text-xs",
+} as const;
 
+/** Bunifu lockup — forest tile + B mark (never IOUX U). */
+const Logo = ({
+  size = "md",
+  showText = false,
+  className = "",
+  variant = "default",
+}: LogoProps) => {
   if (showText) {
     return (
-      <div className={`flex items-center gap-3 ${className}`}>
-        <img 
-          src="/logo.svg" 
-          alt="Bunifu Logo" 
-          className={`${sizeClasses[size]} flex-shrink-0`}
-        />
-        <div className="flex flex-col text-left">
-          <span className={`fredoka-bold ${variant === 'white' ? 'text-white' : 'text-gray-900'} ${textSizes[size]} text-left`}>
-            Bunifu
+      <div className={cn("flex items-center gap-3", className)}>
+        <BunifuMark className={cn(markSize[size], "shrink-0")} />
+        <div className="flex min-w-0 flex-col text-left">
+          <span
+            className={cn(
+              "font-display font-bold leading-tight tracking-tight",
+              variant === "white" ? "text-white" : "text-[#111827]",
+              textSizes[size],
+            )}
+          >
+            {BRAND.name}
           </span>
-          <span className={`fredoka-medium ${variant === 'white' ? 'text-gray-300' : 'text-gray-600'} ${subtitleSizes[size]} text-left`}>
-            Where learning meets creativity
+          <span
+            className={cn(
+              "truncate font-medium leading-snug",
+              variant === "white" ? "text-white/65" : "text-[#6B7280]",
+              subtitleSizes[size],
+            )}
+          >
+            University platform
           </span>
         </div>
       </div>
     );
   }
 
-  return (
-    <img
-      src="/logo.svg"
-      alt="Bunifu Logo"
-      className={`${sizeClasses[size]} ${className}`}
-    />
-  );
+  return <BunifuMark className={cn(markSize[size], className)} />;
 };
 
 export default Logo;

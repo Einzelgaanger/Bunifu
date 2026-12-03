@@ -88,12 +88,12 @@ export default function RolePicker() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted flex items-center justify-center p-4">
+    <div className="min-h-dvh bg-gradient-to-br from-background to-muted flex items-center justify-center p-4">
       <div className="w-full max-w-2xl space-y-6">
         <div className="text-center">
           <Logo size="lg" showText={true} className="mx-auto mb-4" />
-          <h1 className="text-2xl sm:text-3xl font-bold fredoka-bold">Welcome to Bunifu!</h1>
-          <p className="text-muted-foreground mt-2 fredoka-medium">How would you like to use Bunifu?</p>
+          <h1 className="text-2xl sm:text-3xl font-bold font-bold tracking-tight">Welcome to Bunifu!</h1>
+          <p className="text-muted-foreground mt-2 font-medium">How would you like to use Bunifu?</p>
         </div>
 
         {!selectedRole ? (
@@ -106,8 +106,8 @@ export default function RolePicker() {
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
                   <GraduationCap className="h-8 w-8 text-blue-600" />
                 </div>
-                <h3 className="text-xl font-bold fredoka-bold">I'm a Student</h3>
-                <p className="text-sm text-muted-foreground fredoka-medium">
+                <h3 className="text-xl font-bold font-bold tracking-tight">I'm a Student</h3>
+                <p className="text-sm text-muted-foreground font-medium">
                   Access classes, share achievements, collaborate with peers, and get career insights
                 </p>
               </CardContent>
@@ -121,8 +121,8 @@ export default function RolePicker() {
                 <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
                   <Briefcase className="h-8 w-8 text-orange-600" />
                 </div>
-                <h3 className="text-xl font-bold fredoka-bold">I'm an Employer</h3>
-                <p className="text-sm text-muted-foreground fredoka-medium">
+                <h3 className="text-xl font-bold font-bold tracking-tight">I'm an Employer</h3>
+                <p className="text-sm text-muted-foreground font-medium">
                   Post jobs, search for talent using AI, advertise events, and discover top students
                 </p>
               </CardContent>

@@ -203,21 +203,17 @@ const ApplicationForm = () => {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-white relative overflow-hidden">
-        {/* Animated Background Balls */}
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-24 h-24 bg-blue-400/25 rounded-full animate-float blur-sm"></div>
-          <div className="absolute top-40 right-20 w-20 h-20 bg-orange-400/25 rounded-full animate-float animation-delay-300 blur-sm"></div>
-          <div className="absolute bottom-40 left-20 w-28 h-28 bg-green-400/25 rounded-full animate-float animation-delay-600 blur-sm"></div>
-          <div className="absolute bottom-20 right-10 w-16 h-16 bg-purple-400/25 rounded-full animate-float animation-delay-900 blur-sm"></div>
-          <div className="absolute top-60 left-1/4 w-12 h-12 bg-pink-400/25 rounded-full animate-float animation-delay-200 blur-sm"></div>
-          <div className="absolute top-10 right-1/3 w-32 h-32 bg-cyan-400/25 rounded-full animate-float animation-delay-500 blur-sm"></div>
-          <div className="absolute bottom-60 right-1/4 w-18 h-18 bg-yellow-400/25 rounded-full animate-float animation-delay-800 blur-sm"></div>
-          <div className="absolute bottom-10 left-1/3 w-14 h-14 bg-red-400/25 rounded-full animate-float animation-delay-1100 blur-sm"></div>
-        </div>
+      <div className="min-h-dvh bg-[#FFFBF7] relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            background:
+              "radial-gradient(ellipse at 0% 50%, rgba(249,115,22,0.18), transparent 45%), radial-gradient(ellipse at 100% 0%, rgba(17,24,39,0.06), transparent 40%)",
+          }}
+          aria-hidden
+        />
 
-        <div className="relative z-10 min-h-screen flex flex-col justify-start px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16 sm:pb-20">
-          {/* Header with Logo */}
+        <div className="relative z-10 min-h-dvh flex flex-col justify-start px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16 sm:pb-20">
           <div className="text-center mb-6">
             <Link to="/" className="inline-block">
               <Logo size="lg" showText={true} className="scale-125 sm:scale-150" />
@@ -225,17 +221,17 @@ const ApplicationForm = () => {
           </div>
 
           <div className="max-w-md mx-auto w-full">
-            <Card className="backdrop-blur-sm bg-white/80 border-0 shadow-2xl">
+            <Card className="border border-[#111827]/10 bg-white shadow-none rounded-2xl">
             <CardHeader className="text-center pb-4">
               <div className="space-y-4">
                 <div className="flex justify-center">
-                  <CheckCircle className="h-16 w-16 text-green-500" />
+                  <CheckCircle className="h-16 w-16 text-[#EA580C]" />
                 </div>
                 <div className="space-y-2">
-                  <h1 className="text-xl sm:text-2xl font-bold text-gray-900 fredoka-bold">
+                  <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
                     Application Submitted!
                   </h1>
-                  <p className="text-sm text-gray-600 fredoka-medium">
+                  <p className="text-sm text-[#6B7280] font-medium">
                     Your application has been successfully submitted
                   </p>
                 </div>
@@ -243,9 +239,9 @@ const ApplicationForm = () => {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
-                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                  <h3 className="font-medium text-green-900 mb-2">What's Next?</h3>
-                  <ul className="text-sm text-green-800 space-y-1">
+                <div className="p-4 bg-[#FFF7ED] border border-[#F97316]/55 rounded-lg">
+                  <h3 className="font-medium text-[#111827] mb-2">What's Next?</h3>
+                  <ul className="text-sm text-[#EA580C] space-y-1">
                     <li>• Your application is now pending review</li>
                     <li>• An administrator will review your details</li>
                     <li>• You'll be redirected to check your status</li>
@@ -253,13 +249,13 @@ const ApplicationForm = () => {
                   </ul>
                 </div>
 
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                  <h3 className="font-medium text-blue-900 mb-2">Application Details</h3>
-                  <div className="text-sm text-blue-800 space-y-1">
-                    <p><strong>Name:</strong> {fullName}</p>
-                    <p><strong>Admission Number:</strong> {admissionNumber}</p>
-                    <p><strong>Class:</strong> {classDetails?.course_name}</p>
-                    <p><strong>University:</strong> {classDetails?.universities.name}</p>
+                <div className="p-4 bg-[#FFF7ED] border border-[#111827]/10 rounded-lg">
+                  <h3 className="font-medium text-[#111827] mb-2">Application Details</h3>
+                  <div className="text-sm text-[#6B7280] space-y-1">
+                    <p><strong className="text-[#111827]">Name:</strong> {fullName}</p>
+                    <p><strong className="text-[#111827]">Admission Number:</strong> {admissionNumber}</p>
+                    <p><strong className="text-[#111827]">Class:</strong> {classDetails?.course_name}</p>
+                    <p><strong className="text-[#111827]">University:</strong> {classDetails?.universities.name}</p>
                   </div>
                 </div>
               </div>
@@ -267,14 +263,14 @@ const ApplicationForm = () => {
               <div className="space-y-3">
                 <Button
                   onClick={() => navigate(`/application-status?email=${encodeURIComponent(localStorage.getItem('application_email') || '')}`)}
-                  className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white font-medium"
+                  className="w-full h-10"
                 >
                   Check Application Status
                 </Button>
                 <Button
                   onClick={() => navigate('/class-selection')}
                   variant="outline"
-                  className="w-full h-10 border-2 border-gray-300 hover:border-gray-400"
+                  className="w-full h-10"
                 >
                   Apply to Another Class
                 </Button>
@@ -289,7 +285,7 @@ const ApplicationForm = () => {
 
   if (!classDetails) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-white">
+      <div className="min-h-dvh flex items-center justify-center p-6 bg-white">
         <div className="w-full max-w-md space-y-4 animate-in fade-in duration-200">
           <Skeleton className="h-12 w-full rounded-xl" shimmer />
           <Skeleton className="h-4 w-3/4 rounded-md" shimmer />
@@ -300,21 +296,17 @@ const ApplicationForm = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white relative overflow-hidden">
-      {/* Animated Background Balls */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-10 w-24 h-24 bg-blue-400/25 rounded-full animate-float blur-sm"></div>
-        <div className="absolute top-40 right-20 w-20 h-20 bg-orange-400/25 rounded-full animate-float animation-delay-300 blur-sm"></div>
-        <div className="absolute bottom-40 left-20 w-28 h-28 bg-green-400/25 rounded-full animate-float animation-delay-600 blur-sm"></div>
-        <div className="absolute bottom-20 right-10 w-16 h-16 bg-purple-400/25 rounded-full animate-float animation-delay-900 blur-sm"></div>
-        <div className="absolute top-60 left-1/4 w-12 h-12 bg-pink-400/25 rounded-full animate-float animation-delay-200 blur-sm"></div>
-        <div className="absolute top-10 right-1/3 w-32 h-32 bg-cyan-400/25 rounded-full animate-float animation-delay-500 blur-sm"></div>
-        <div className="absolute bottom-60 right-1/4 w-18 h-18 bg-yellow-400/25 rounded-full animate-float animation-delay-800 blur-sm"></div>
-        <div className="absolute bottom-10 left-1/3 w-14 h-14 bg-red-400/25 rounded-full animate-float animation-delay-1100 blur-sm"></div>
-      </div>
+    <div className="min-h-dvh bg-[#FFFBF7] relative overflow-hidden">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            "radial-gradient(ellipse at 0% 50%, rgba(249,115,22,0.18), transparent 45%), radial-gradient(ellipse at 100% 0%, rgba(17,24,39,0.06), transparent 40%)",
+        }}
+        aria-hidden
+      />
 
-      <div className="relative z-10 min-h-screen flex flex-col justify-start px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16 sm:pb-20">
-        {/* Header with Logo */}
+      <div className="relative z-10 min-h-dvh flex flex-col justify-start px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-16 sm:pb-20">
         <div className="text-center mb-6">
           <Link to="/" className="inline-block">
             <Logo size="lg" showText={true} className="scale-125 sm:scale-150" />
@@ -323,22 +315,22 @@ const ApplicationForm = () => {
 
         <div className="max-w-md mx-auto w-full">
 
-        <Card className="backdrop-blur-sm bg-white/80 border-0 shadow-2xl">
+        <Card className="border border-[#111827]/10 bg-white shadow-none rounded-2xl">
           <CardHeader className="text-center pb-4">
             <div className="space-y-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 fredoka-bold">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
                 Complete Your Application
               </h1>
-              <p className="text-sm text-gray-600 fredoka-medium">
+              <p className="text-sm text-[#6B7280] font-medium">
                 Please provide your official details for verification
               </p>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Class Information */}
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <h3 className="font-medium text-blue-900 mb-2">Selected Class</h3>
-              <div className="text-sm text-blue-800 space-y-1">
+            <div className="p-4 bg-[#FFF7ED] border border-[#F97316]/55 rounded-lg">
+              <h3 className="font-medium text-[#111827] mb-2">Selected Class</h3>
+              <div className="text-sm text-[#EA580C] space-y-1">
                 <p><strong>{classDetails.course_name}</strong></p>
                 <p>{classDetails.universities.name} • {classDetails.universities.countries.name}</p>
                 <p>Year {classDetails.course_year}, Semester {classDetails.semester}</p>

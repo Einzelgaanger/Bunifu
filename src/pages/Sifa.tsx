@@ -81,18 +81,22 @@ export default function Sifa() {
   const [canCreate, setCanCreate] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
-  console.log('Sifa component rendering, user:', user);
-  console.log('canCreate state:', canCreate);
-
   useEffect(() => {
-    checkCreatePermissions();
-    fetchAchievements();
     fetchFilterOptions();
   }, []);
 
+  useEffect(() => {
+    if (!user?.id) {
+      setCanCreate(false);
+      setLoading(false);
+      return;
+    }
+    checkCreatePermissions();
+    fetchAchievements();
+  }, [user?.id]);
+
   const checkCreatePermissions = async () => {
     if (!user) {
-      console.log('No user, setting canCreate to false');
       setCanCreate(false);
       return;
     }
@@ -106,8 +110,6 @@ export default function Sifa() {
 
       if (error) throw error;
 
-      console.log('Profile data for permissions:', profile);
-
       // Check if profile is completed (has all required fields)
       const isProfileComplete = profile?.profile_completed === true || (
         profile?.country_id && 
@@ -116,8 +118,7 @@ export default function Sifa() {
         profile?.year
       );
 
-      console.log('Profile completion status:', isProfileComplete);
-      setCanCreate(isProfileComplete);
+      setCanCreate(Boolean(isProfileComplete));
     } catch (error) {
       console.error('Error checking permissions:', error);
       setCanCreate(false);
@@ -316,7 +317,7 @@ export default function Sifa() {
         {canCreate && (
           <button
             onClick={() => setIsCreateDialogOpen(true)}
-            className="fixed bottom-4 right-4 sm:top-1/2 sm:right-6 z-50 transform sm:-translate-y-1/2 sm:-translate-y-16 w-14 h-14 sm:w-16 sm:h-16 text-white rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 flex items-center justify-center group hover:scale-110 touch-manipulation"
+            className="safe-fixed-fab fixed z-50 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-2xl transition-all duration-300 hover:scale-110 hover:shadow-3xl touch-manipulation group sm:bottom-auto sm:right-6 sm:top-1/2 sm:h-16 sm:w-16 sm:-translate-y-[4.5rem]"
             style={{ backgroundColor: '#f59e0b' }}
             title="Share achievement"
           >
@@ -324,7 +325,7 @@ export default function Sifa() {
           </button>
         )}
         
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+        <div className="min-h-0 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto space-y-6 px-3 sm:px-6 py-6 sm:py-8">
 
         {/* Search and Filters - Mobile Optimized */}

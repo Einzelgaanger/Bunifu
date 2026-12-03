@@ -17,6 +17,9 @@ import { Plus, Calendar, MapPin, Clock, User, Image as ImageIcon, Upload, X, Glo
 import { format, formatDistanceToNow } from "date-fns";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { FeedPageSkeleton } from "@/components/ui/page-skeletons";
+import { createPremiumContent } from "@/lib/walletService";
+import { WalletTopUpDialog } from "@/components/wallet/WalletTopUpDialog";
+import { useWallet } from "@/hooks/useWallet";
 
 interface PublicEvent {
   id: string;
@@ -50,6 +53,8 @@ interface Country {
 export default function Events() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { getCost } = useWallet();
+  const [walletOpen, setWalletOpen] = useState(false);
   const [events, setEvents] = useState<PublicEvent[]>([]);
   const [myUniversityEvents, setMyUniversityEvents] = useState<PublicEvent[]>([]);
   const [allEvents, setAllEvents] = useState<PublicEvent[]>([]);
@@ -75,11 +80,18 @@ export default function Events() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchEvents();
     fetchAvailableCountries();
   }, []);
 
+  useEffect(() => {
+    fetchEvents();
+  }, [user?.id]);
+
   const fetchEvents = async () => {
+    if (!user?.id) {
+      setLoading(false);
+      return;
+    }
     try {
       // First get the current user's profile with university info
       const { data: userProfile, error: profileError } = await supabase
@@ -88,7 +100,7 @@ export default function Events() {
           university_id,
           country_id
         `)
-        .eq('user_id', user?.id)
+        .eq('user_id', user.id)
         .single();
 
       if (profileError || !userProfile) {
@@ -96,44 +108,36 @@ export default function Events() {
         return;
       }
 
-      // Fetch events from my university only
-      const { data: myUniEvents, error: myUniError } = await supabase
-        .from('public_events')
-        .select(`
+      const publicEventProfileSelect = `
           *,
-          profiles!inner(
+          profiles!public_events_created_by_profiles_fkey(
             full_name,
             profile_picture_url,
             university_id,
             country_id,
             universities!fk_profiles_university(
               name,
-              countries!inner(name)
+              countries(name)
             )
           )
-        `)
-        .eq('profiles.university_id', userProfile.university_id)
-        .order('event_date', { ascending: true });
+        `;
 
-      // Fetch all events (global, country, and university)
+      let myUniEvents: PublicEvent[] = [];
+      if (userProfile.university_id) {
+        const { data, error: myUniError } = await supabase
+          .from('public_events')
+          .select(publicEventProfileSelect)
+          .eq('profiles.university_id', userProfile.university_id)
+          .order('event_date', { ascending: true });
+        if (myUniError) throw myUniError;
+        myUniEvents = (data as PublicEvent[]) || [];
+      }
+
       const { data: allEventsData, error: allEventsError } = await supabase
         .from('public_events')
-        .select(`
-          *,
-          profiles!inner(
-            full_name,
-            profile_picture_url,
-            university_id,
-            country_id,
-            universities!fk_profiles_university(
-              name,
-              countries!inner(name)
-            )
-          )
-        `)
+        .select(publicEventProfileSelect)
         .order('event_date', { ascending: true });
 
-      if (myUniError) throw myUniError;
       if (allEventsError) throw allEventsError;
 
       const myUniId = userProfile.university_id;
@@ -272,24 +276,32 @@ export default function Events() {
         }
       }
 
-      const { error } = await supabase
-        .from('public_events')
-        .insert({
-          title: formData.title,
-          description: formData.description,
-          event_date: formData.event_date || null,
-          location: formData.location || null,
-          image_url: imageUrl,
-          created_by: user?.id,
-          visibility: formData.visibility,
-          target_countries: formData.visibility === 'country' ? formData.target_countries : null
-        });
+      const result = await createPremiumContent('post_event', {
+        title: formData.title,
+        description: formData.description,
+        event_date: formData.event_date || null,
+        location: formData.location || null,
+        image_url: imageUrl,
+        visibility: formData.visibility,
+        target_countries: formData.visibility === 'country' ? formData.target_countries : null,
+      });
 
-      if (error) throw error;
+      if (!result.success) {
+        if (result.error === 'insufficient_credits') {
+          toast({
+            title: "Insufficient credits",
+            description: `Posting an event costs ${getCost('post_event')} credits. Top up via M-Pesa.`,
+            variant: "destructive",
+          });
+          setWalletOpen(true);
+          return;
+        }
+        throw new Error(result.error);
+      }
 
       toast({
         title: "Success",
-        description: "Tukio created successfully.",
+        description: `Tukio created! ${result.credits_spent ?? 0} credits used.`,
       });
 
       setIsCreateDialogOpen(false);
@@ -449,7 +461,7 @@ export default function Events() {
                   Create Tukio
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[min(90dvh,100%)] max-w-2xl overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create New Tukio</DialogTitle>
                 <DialogDescription>
@@ -605,7 +617,7 @@ export default function Events() {
 
           {/* Edit Event Dialog */}
           <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[min(90dvh,100%)] max-w-2xl overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Edit Tukio</DialogTitle>
                 <DialogDescription>
@@ -635,7 +647,7 @@ export default function Events() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <Label htmlFor="edit-date">Event Date & Time (Optional)</Label>
                     <Input
@@ -825,6 +837,7 @@ export default function Events() {
           </TabsContent>
         </Tabs>
       </div>
+      <WalletTopUpDialog open={walletOpen} onOpenChange={setWalletOpen} requiredCredits={getCost('post_event')} />
     </AppLayout>
   );
 }
@@ -862,7 +875,7 @@ function EventCard({ event, onEdit, onDelete }: {
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-200 h-full">
       {hasImage ? (
-        <div className="relative h-80 bg-gradient-to-br from-blue-500 to-purple-600">
+        <div className="relative h-80 bg-gradient-to-br from-[#2563EB] to-[#EA580C]">
           <img
             src={event.image_url}
             alt={event.title}

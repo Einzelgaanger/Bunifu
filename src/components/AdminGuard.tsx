@@ -4,6 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { PageBlockSkeleton } from '@/components/ui/page-skeletons';
+import { isDemoEmail, DEMO_ACCOUNTS } from '@/lib/brand';
+import { getLocalDemoAccount } from '@/lib/demoSession';
 
 interface AdminGuardProps {
   children: React.ReactNode;
@@ -22,6 +24,16 @@ const AdminGuard = ({ children, requiredRole = 'admin' }: AdminGuardProps) => {
 
       if (!user) {
         navigate('/admin/login');
+        return;
+      }
+
+      const demoAccount =
+        getLocalDemoAccount() ||
+        (isDemoEmail(user.email)
+          ? DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === user.email!.toLowerCase())
+          : null);
+      if (demoAccount?.role === 'admin') {
+        setCheckingRole(false);
         return;
       }
 
@@ -87,7 +99,7 @@ const AdminGuard = ({ children, requiredRole = 'admin' }: AdminGuardProps) => {
   // Show loading while checking authentication and role
   if (loading || checkingRole) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <PageBlockSkeleton />
       </div>
     );
