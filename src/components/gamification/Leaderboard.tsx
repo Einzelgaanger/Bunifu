@@ -186,7 +186,7 @@ export function Leaderboard({ entries, currentUserId, onCharacterClick }: Leader
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div
-                        className="bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] h-2 rounded-full transition-all duration-300"
+                        className="bg-gradient-to-r from-[#0F2744] to-[#0A1C33] h-2 rounded-full transition-all duration-300"
                         style={{ width: `${levelProgress}%` }}
                       />
                     </div>

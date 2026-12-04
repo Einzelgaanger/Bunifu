@@ -76,30 +76,30 @@ serve(async (req) => {
     
     const emailSubject = 'Welcome to Bunifu - Your Account is Ready!'
     const emailHtml = `
-      <div style="font-family: 'Fredoka', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+      <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
         <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
           <div style="margin-bottom: 20px;">
             <img src="https://bunifu.onrender.com/logo.svg" alt="Bunifu Logo" style="width: 80px; height: 80px; margin-bottom: 15px;">
           </div>
-          <h1 style="color: #2563eb; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Fredoka', sans-serif;">Bunifu</h1>
-          <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Fredoka', sans-serif;">Where learning meets creativity</p>
+          <h1 style="color: #0F2744; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Inter', sans-serif;">Bunifu</h1>
+          <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Inter', sans-serif;">Where learning meets creativity</p>
         </div>
         
         <div style="background: white; padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
-          <h2 style="color: #1f2937; margin-bottom: 20px; font-size: 24px; font-weight: 600; font-family: 'Fredoka', sans-serif;">🎓 Welcome to Bunifu!</h2>
+          <h2 style="color: #1f2937; margin-bottom: 20px; font-size: 24px; font-weight: 600; font-family: 'Inter', sans-serif;">🎓 Welcome to Bunifu!</h2>
           <p style="color: #4b5563; line-height: 1.6; font-size: 16px; margin-bottom: 20px;">
             Hi ${fullName}!<br><br>
             Your account has been created successfully! You can now access the Bunifu platform with the credentials below.
           </p>
           
           <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 20px 0;">
-            <h3 style="color: #374151; margin-bottom: 15px; font-size: 18px; font-weight: 600; font-family: 'Fredoka', sans-serif;">🔐 Your Login Credentials</h3>
+            <h3 style="color: #374151; margin-bottom: 15px; font-size: 18px; font-weight: 600; font-family: 'Inter', sans-serif;">🔐 Your Login Credentials</h3>
             <div style="margin-bottom: 10px;">
-              <strong style="color: #374151; font-family: 'Fredoka', sans-serif;">Email:</strong>
+              <strong style="color: #374151; font-family: 'Inter', sans-serif;">Email:</strong>
               <span style="color: #6b7280; font-family: monospace; margin-left: 8px;">${email}</span>
             </div>
             <div style="margin-bottom: 15px;">
-              <strong style="color: #374151; font-family: 'Fredoka', sans-serif;">Password:</strong>
+              <strong style="color: #374151; font-family: 'Inter', sans-serif;">Password:</strong>
               <span style="color: #6b7280; font-family: monospace; margin-left: 8px; background: #f3f4f6; padding: 4px 8px; border-radius: 4px;">${generatedPassword}</span>
             </div>
             <p style="color: #6b7280; font-size: 14px; margin: 0; font-style: italic;">
@@ -109,7 +109,7 @@ serve(async (req) => {
           
           <div style="text-align: center; margin: 25px 0;">
             <a href="${siteUrl}/login" 
-               style="display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-family: 'Fredoka', sans-serif; transition: all 0.3s ease;">
+               style="display: inline-block; background: linear-gradient(135deg, #0F2744 0%, #0A1C33 100%); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-family: 'Inter', sans-serif; transition: all 0.3s ease;">
               🚀 Login to Bunifu
             </a>
           </div>
@@ -122,8 +122,8 @@ serve(async (req) => {
         </div>
         
         <div style="text-align: center; padding: 20px; background: white; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
-          <p style="color: #6b7280; font-size: 14px; margin: 0; font-family: 'Fredoka', sans-serif;">
-            Need help? Contact us at <a href="mailto:support@bunifu.onrender.com" style="color: #3b82f6; text-decoration: none;">support@bunifu.onrender.com</a>
+          <p style="color: #6b7280; font-size: 14px; margin: 0; font-family: 'Inter', sans-serif;">
+            Need help? Contact us at <a href="mailto:support@bunifu.onrender.com" style="color: #0F2744; text-decoration: none;">support@bunifu.onrender.com</a>
           </p>
           <p style="color: #9ca3af; font-size: 12px; margin: 10px 0 0 0;">
             © 2024 Bunifu. All rights reserved.

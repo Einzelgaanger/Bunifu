@@ -40,7 +40,7 @@ export function MobileBottomNav() {
           >
             {({ isActive }) => (
               <>
-                <div className={cn("relative flex h-9 w-9 items-center justify-center rounded-md", isActive && "bg-[#2563EB]/15")}>
+                <div className={cn("relative flex h-9 w-9 items-center justify-center rounded-md", isActive && "bg-[#0F2744]/15")}>
                   <Icon className="h-5 w-5" strokeWidth={1.75} />
                   {notificationKey && (
                     <NotificationBadge

@@ -5,16 +5,16 @@
 /* -------------------------------------------------------------------------- */
 
 .bunifu-site {
-  --forest-dark: #2563eb; /* blue primary (legacy token name) */
-  --forest-deep: #1d4ed8;
+  --forest-dark: #0F2744; /* navy primary (legacy token name) */
+  --forest-deep: #0A1C33;
   --lime: #f97316; /* orange accent */
   --lime-bright: #fb923c;
   --gold: #f59e0b;
-  --ink: #111827;
+  --ink: #0f172a;
   --paper: #ffffff;
-  --paper-warm: #fffbf7;
-  --line: #e5e7eb;
-  --muted: #6b7280;
+  --paper-warm: #f8fafc;
+  --line: #e2e8f0;
+  --muted: #64748b;
   --white-80: rgba(255, 255, 255, 0.82);
   --white-60: rgba(255, 255, 255, 0.62);
   --nav-progress: 0;
@@ -26,7 +26,9 @@
 }
 
 .bunifu-site .font-display {
-  font-family: Fredoka, system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .bunifu-site .container {
@@ -118,7 +120,7 @@
 .bunifu-site .nav .brand-name,
 .bunifu-site .nav .wordmark,
 .bunifu-site .mk-brand__name {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
   font-size: 28px;
   letter-spacing: -0.03em;
@@ -333,7 +335,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
   font-size: 15px;
   padding: 14px 22px;
@@ -479,7 +481,7 @@
 .bunifu-site .mk-hero .mk-brand,
 .bunifu-site .mk-label {
   display: block;
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(14px, 1.4vw, 18px);
   letter-spacing: 0.22em;
@@ -499,7 +501,7 @@
 }
 
 .bunifu-site .mk-hero h1 {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: clamp(32px, 6.2vw + 1.2vh, 92px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -538,7 +540,7 @@
 }
 
 .bunifu-site .mk-section h2 {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: clamp(28px, 4vw, 44px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -609,7 +611,7 @@
 }
 
 .bunifu-site .mk-card h3 {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 18px;
   font-weight: 700;
   margin-bottom: 8px;
@@ -665,7 +667,7 @@
   position: absolute;
   right: 4%;
   bottom: 6%;
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(96px, 18vw, 220px);
   letter-spacing: -0.04em;
@@ -745,7 +747,7 @@
   border-radius: 999px;
   background: var(--lime);
   color: var(--ink);
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
   font-size: 18px;
   display: grid;
@@ -755,7 +757,7 @@
 }
 
 .bunifu-site .mk-flow__step h3 {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
   margin-bottom: 8px;
@@ -910,7 +912,7 @@
 .bunifu-site .mk-cta-band h2 {
   position: relative;
   z-index: 1;
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: clamp(28px, 4vw, 48px);
   font-weight: 700;
   margin-bottom: 12px;
@@ -948,7 +950,7 @@
 
 .bunifu-site .mk-statement p,
 .bunifu-site .mk-statement__text {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: clamp(28px, 4.6vw, 56px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -999,7 +1001,7 @@
 
 .bunifu-site footer h4,
 .bunifu-site .mk-footer h4 {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -1281,7 +1283,7 @@
 
 /* --- Index / guide class aliases (strict port compatibility) --- */
 .bunifu-site .label {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -1321,12 +1323,12 @@
   background: rgba(17,24,39,0.65); padding: 36px 28px;
 }
 .bunifu-site .mk-metrics__cell strong {
-  display: block; font-family: "Fredoka", system-ui, sans-serif;
+  display: block; font-family: "Inter", system-ui, sans-serif;
   font-size: 22px; color: #FFFFFF; margin-bottom: 6px;
 }
 .bunifu-site .mk-metrics__cell span { font-size: 13px; color: rgba(243,250,245,0.68); }
 .bunifu-site .mk-statement__text {
-  font-family: "Fredoka", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: clamp(28px, 4.6vw, 56px); font-weight: 700;
   max-width: 16ch; color: #FFFFFF; letter-spacing: -0.03em; line-height: 1.15;
 }

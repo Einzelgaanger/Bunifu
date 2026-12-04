@@ -1,15 +1,15 @@
 /**
- * Bunifu brand — blue + orange + white (heritage campus identity).
+ * Bunifu brand — navy + orange + white (formal campus product).
  *
- * Blue = primary structure / trust
+ * Navy = primary structure / trust
  * Orange = energy / CTAs / accent
  * White = surfaces
- * Display type: Fredoka
+ * Type: Inter (UI + display) — clean, standard, not playful
  */
 export const BRAND = {
   name: "Bunifu",
   tagline: "Your campus, your craft, your career",
-  shortTagline: "Where learning meets creativity",
+  shortTagline: "Where learning meets opportunity",
   shortDescription:
     "The university platform for learning, collaboration, and careers.",
   domain: "https://bunifu.world",
@@ -18,28 +18,29 @@ export const BRAND = {
     cofounder: "Arnold Byarugaba",
   },
   world:
-    "Campus life for African universities — study, community, and careers in one creative OS.",
+    "Campus life for African universities — study, community, and careers in one platform.",
   colors: {
-    blue: "#2563EB",
-    blueDeep: "#1D4ED8",
-    blueSoft: "#EFF6FF",
-    blueWash: "#DBEAFE",
+    /** Dark navy primary (not bright royal blue) */
+    blue: "#0F2744",
+    blueDeep: "#0A1C33",
+    blueSoft: "#E8EEF4",
+    blueWash: "#D7E0EA",
     orange: "#F97316",
     orangeDeep: "#EA580C",
     orangeSoft: "#FFF7ED",
     orangeWash: "#FFEDD5",
-    ink: "#111827",
-    muted: "#6B7280",
-    line: "#E5E7EB",
+    ink: "#0F172A",
+    muted: "#64748B",
+    line: "#E2E8F0",
     paper: "#FFFFFF",
     ambient: "#F8FAFC",
     soft: "#F1F5F9",
     nearWhite: "#FFFFFF",
     /** legacy aliases used across CSS/components */
-    forest: "#2563EB",
-    forestHover: "#1D4ED8",
-    forestSoft: "#1E40AF",
-    forestDeep: "#1E3A8A",
+    forest: "#0F2744",
+    forestHover: "#0A1C33",
+    forestSoft: "#163A5F",
+    forestDeep: "#071422",
     lime: "#F97316",
     limeBright: "#FB923C",
     limeWash: "#FFF7ED",
@@ -47,10 +48,10 @@ export const BRAND = {
     goldWash: "#FEF3C7",
     goldText: "#92400E",
     softGreenGray: "#F1F5F9",
-    paperWarm: "#FFFBF7",
-    mutedPortal: "#6B7280",
-    mutedMarketing: "#6B7280",
-    sidebarText: "#F3F4F6",
+    paperWarm: "#F8FAFC",
+    mutedPortal: "#64748B",
+    mutedMarketing: "#64748B",
+    sidebarText: "#F1F5F9",
   },
 } as const;
 

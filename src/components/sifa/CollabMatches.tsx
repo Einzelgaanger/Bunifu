@@ -70,7 +70,7 @@ export function CollabMatches() {
         <Button
           onClick={findMatches}
           disabled={loading}
-          className="w-full bg-gradient-to-r from-[#2563EB] to-[#F97316] hover:from-[#1D4ED8] hover:to-[#EA580C]"
+          className="w-full bg-gradient-to-r from-[#0F2744] to-[#F97316] hover:from-[#0A1C33] hover:to-[#EA580C]"
         >
           {loading ? (
             <>

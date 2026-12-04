@@ -114,62 +114,62 @@ html.keyboard-open .mobile-bottom-nav {
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    /* Blue primary · orange accent */
-    --primary: 217 91% 60%;
+    /* Dark navy primary · orange accent */
+    --primary: 210 64% 16%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 214 95% 93%;
-    --secondary-foreground: 224 64% 33%;
-    --muted: 210 40% 96%;
+    --secondary: 214 24% 94%;
+    --secondary-foreground: 210 64% 16%;
+    --muted: 210 20% 96%;
     --muted-foreground: 215 16% 47%;
     --accent: 25 95% 53%;
     --accent-foreground: 0 0% 100%;
     --destructive: 4 72% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 217 91% 60%;
-    --radius: 0.75rem;
-    --forest: 217 91% 60%;
+    --border: 214 20% 90%;
+    --input: 214 20% 90%;
+    --ring: 210 64% 16%;
+    --radius: 0.5rem;
+    --forest: 210 64% 16%;
     --lime: 25 95% 53%;
     --gold: 38 92% 50%;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary: 210 64% 16%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 214 95% 96%;
-    --sidebar-accent-foreground: 217 91% 45%;
-    --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-accent: 214 24% 96%;
+    --sidebar-accent-foreground: 210 64% 20%;
+    --sidebar-border: 214 20% 90%;
+    --sidebar-ring: 210 64% 16%;
   }
 
   .dark {
-    --background: 222 47% 7%;
+    --background: 210 50% 6%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 9%;
+    --card: 210 45% 8%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
+    --popover: 210 45% 8%;
     --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
+    --primary: 210 45% 72%;
+    --primary-foreground: 210 64% 10%;
+    --secondary: 210 30% 16%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
+    --muted: 210 30% 16%;
     --muted-foreground: 215 20% 65%;
     --accent: 25 95% 53%;
     --accent-foreground: 0 0% 100%;
     --destructive: 4 62% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 217 91% 60%;
-    --sidebar-background: 222 47% 7%;
+    --border: 210 30% 16%;
+    --input: 210 30% 16%;
+    --ring: 210 45% 72%;
+    --sidebar-background: 210 50% 6%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 33% 14%;
+    --sidebar-primary: 210 45% 72%;
+    --sidebar-primary-foreground: 210 64% 10%;
+    --sidebar-accent: 210 30% 12%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 16%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-border: 210 30% 14%;
+    --sidebar-ring: 210 45% 72%;
   }
 }
 
@@ -188,11 +188,11 @@ html.keyboard-open .mobile-bottom-nav {
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    line-height: 1.55;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: -0.011em;
+    line-height: 1.5;
     -ms-overflow-style: none;
   }
 
@@ -200,8 +200,9 @@ html.keyboard-open .mobile-bottom-nav {
   h2,
   h3,
   h4 {
-    letter-spacing: -0.02em;
-    font-weight: 700;
+    font-family: Inter, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    font-weight: 600;
     line-height: 1.25;
   }
 
@@ -214,7 +215,7 @@ html.keyboard-open .mobile-bottom-nav {
 @layer components {
   .portal-shell {
     min-height: 100dvh;
-    background: #FFFBF7;
+    background: #F8FAFC;
   }
 
   .portal-backdrop {
@@ -268,9 +269,9 @@ html.keyboard-open .mobile-bottom-nav {
   }
 
   .page-hero {
-    @apply relative overflow-hidden rounded-lg px-3 py-2.5 sm:px-3.5 sm:py-3;
-    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 55%, #EA580C 140%);
-    border: 1px solid rgba(37, 99, 235, 0.35);
+    @apply relative overflow-hidden rounded-md px-3 py-2.5 sm:px-3.5 sm:py-3;
+    background: #0F2744;
+    border: 1px solid rgba(15, 39, 68, 0.45);
     color: #fff;
     box-shadow: none;
   }
@@ -435,7 +436,7 @@ html.keyboard-open .mobile-bottom-nav {
     top: 0;
     bottom: 0;
     width: 2px;
-    background: #2563EB;
+    background: #0F2744;
   }
 
   .stat-card__bar--gold {
@@ -443,7 +444,7 @@ html.keyboard-open .mobile-bottom-nav {
   }
 
   .stat-card__bar--forest {
-    background: #2563EB;
+    background: #0F2744;
   }
 
   .stat-card__bar--red {
@@ -466,8 +467,8 @@ html.keyboard-open .mobile-bottom-nav {
   .field-input:focus,
   .field-input:focus {
     outline: none;
-    border-color: rgba(37, 99, 235, 0.9);
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    border-color: rgba(15, 39, 68, 0.85);
+    box-shadow: 0 0 0 2px rgba(15, 39, 68, 0.18);
   }
 
   .field-label {
@@ -480,13 +481,13 @@ html.keyboard-open .mobile-bottom-nav {
 
   .btn-primary,
   .btn-forest {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold text-white transition;
-    background: #2563EB;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold text-white transition;
+    background: #0F2744;
   }
 
   .btn-primary:hover,
   .btn-forest:hover {
-    background: #1D4ED8;
+    background: #0A1C33;
   }
 
   .btn-primary:active,
@@ -495,23 +496,23 @@ html.keyboard-open .mobile-bottom-nav {
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold transition;
-    background: #FFF7ED;
-    color: #111827;
-    border: 1px solid rgba(17, 24, 39, 0.1);
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition;
+    background: #F8FAFC;
+    color: #0F172A;
+    border: 1px solid rgba(15, 23, 42, 0.12);
   }
 
   .btn-secondary:hover {
-    background: #FFF7ED;
+    background: #E8EEF4;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold text-[#111827] transition;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-[#0F172A] transition;
     background: transparent;
   }
 
   .btn-ghost:hover {
-    background: #FFF7ED;
+    background: #E8EEF4;
   }
 
   .btn-action-chip,
@@ -522,7 +523,7 @@ html.keyboard-open .mobile-bottom-nav {
   }
 
   .btn-lime {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold transition;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold transition;
     background: #F97316;
     color: #ffffff;
   }
@@ -604,7 +605,7 @@ html.keyboard-open .mobile-bottom-nav {
 
   .sidebar-nav-link.active,
   .sidebar-nav-link.active {
-    background: #2563EB;
+    background: #0F2744;
     color: #ffffff;
     font-weight: 600;
   }
@@ -721,14 +722,15 @@ html.keyboard-open .mobile-bottom-nav {
   }
 }
 
-/* Legacy Fredoka aliases → Plus Jakarta for gradual migration */
+/* Legacy Fredoka aliases → Inter */
 .fredoka-light,
 .fredoka-regular,
 .fredoka-medium,
 .fredoka-semibold,
 .fredoka-bold,
-.fredoka {
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+.fredoka,
+.font-display {
+  font-family: Inter, system-ui, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -86,13 +86,13 @@ serve(async (req) => {
     if (decision === 'approved') {
       emailSubject = '🎉 Application Approved - Welcome to Bunifu!'
       emailHtml = `
-        <div style="font-family: 'Fredoka', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+        <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
           <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
             <div style="margin-bottom: 20px;">
               <img src="https://bunifu.onrender.com/logo.svg" alt="Bunifu Logo" style="width: 80px; height: 80px; margin-bottom: 15px;">
             </div>
-            <h1 style="color: #2563eb; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Fredoka', sans-serif;">Bunifu</h1>
-            <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Fredoka', sans-serif;">Where learning meets creativity</p>
+            <h1 style="color: #0F2744; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Inter', sans-serif;">Bunifu</h1>
+            <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Inter', sans-serif;">Where learning meets creativity</p>
           </div>
           
           <div style="background: white; padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
@@ -100,7 +100,7 @@ serve(async (req) => {
               <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px;">
                 <span style="font-size: 40px;">✅</span>
               </div>
-              <h2 style="color: #059669; margin: 0; font-size: 28px; font-weight: 700; font-family: 'Fredoka', sans-serif;">Application Approved!</h2>
+              <h2 style="color: #059669; margin: 0; font-size: 28px; font-weight: 700; font-family: 'Inter', sans-serif;">Application Approved!</h2>
             </div>
             
             <p style="color: #4b5563; line-height: 1.6; font-size: 16px; margin-bottom: 20px;">
@@ -109,7 +109,7 @@ serve(async (req) => {
             </p>
             
             <div style="background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 20px 0;">
-              <h3 style="color: #065f46; margin-bottom: 15px; font-size: 18px; font-weight: 600; font-family: 'Fredoka', sans-serif;">📚 Your Class Details</h3>
+              <h3 style="color: #065f46; margin-bottom: 15px; font-size: 18px; font-weight: 600; font-family: 'Inter', sans-serif;">📚 Your Class Details</h3>
               <div style="color: #065f46; font-size: 14px;">
                 <p style="margin: 5px 0;"><strong>Course:</strong> ${application.classes.course_name}</p>
                 <p style="margin: 5px 0;"><strong>Year:</strong> ${application.classes.course_year}</p>
@@ -122,7 +122,7 @@ serve(async (req) => {
             
             <div style="text-align: center; margin: 25px 0;">
               <a href="${siteUrl}/login" 
-                 style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-family: 'Fredoka', sans-serif; transition: all 0.3s ease;">
+                 style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-family: 'Inter', sans-serif; transition: all 0.3s ease;">
                 🚀 Access Your Dashboard
               </a>
             </div>
@@ -136,13 +136,13 @@ serve(async (req) => {
     } else {
       emailSubject = 'Application Status Update - Bunifu'
       emailHtml = `
-        <div style="font-family: 'Fredoka', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);">
+        <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);">
           <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
             <div style="margin-bottom: 20px;">
               <img src="https://bunifu.onrender.com/logo.svg" alt="Bunifu Logo" style="width: 80px; height: 80px; margin-bottom: 15px;">
             </div>
-            <h1 style="color: #2563eb; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Fredoka', sans-serif;">Bunifu</h1>
-            <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Fredoka', sans-serif;">Where learning meets creativity</p>
+            <h1 style="color: #0F2744; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Inter', sans-serif;">Bunifu</h1>
+            <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Inter', sans-serif;">Where learning meets creativity</p>
           </div>
           
           <div style="background: white; padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
@@ -150,7 +150,7 @@ serve(async (req) => {
               <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px;">
                 <span style="font-size: 40px;">❌</span>
               </div>
-              <h2 style="color: #dc2626; margin: 0; font-size: 28px; font-weight: 700; font-family: 'Fredoka', sans-serif;">Application Not Approved</h2>
+              <h2 style="color: #dc2626; margin: 0; font-size: 28px; font-weight: 700; font-family: 'Inter', sans-serif;">Application Not Approved</h2>
             </div>
             
             <p style="color: #4b5563; line-height: 1.6; font-size: 16px; margin-bottom: 20px;">
@@ -160,14 +160,14 @@ serve(async (req) => {
             
             ${rejectionReason ? `
             <div style="background: #fef2f2; border: 2px solid #fecaca; border-radius: 12px; padding: 20px; margin: 20px 0;">
-              <h3 style="color: #991b1b; margin-bottom: 10px; font-size: 16px; font-weight: 600; font-family: 'Fredoka', sans-serif;">Reason:</h3>
+              <h3 style="color: #991b1b; margin-bottom: 10px; font-size: 16px; font-weight: 600; font-family: 'Inter', sans-serif;">Reason:</h3>
               <p style="color: #991b1b; margin: 0; font-size: 14px;">${rejectionReason}</p>
             </div>
             ` : ''}
             
             <div style="text-align: center; margin: 25px 0;">
               <a href="${siteUrl}/" 
-                 style="display: inline-block; background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-family: 'Fredoka', sans-serif; transition: all 0.3s ease;">
+                 style="display: inline-block; background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-family: 'Inter', sans-serif; transition: all 0.3s ease;">
                 🏠 Return to Homepage
               </a>
             </div>

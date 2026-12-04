@@ -326,7 +326,7 @@ export function Sidebar({ profile }: SidebarProps) {
       <SidebarFooter className="p-3 border-t border-[#111827]/10">
         {profile ? (
           <div className="flex items-center gap-3 rounded-xl bg-[#FFF7ED] p-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#2563EB] text-sm font-bold text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#0F2744] text-sm font-bold text-white">
               {profile.full_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase() || "B"}
             </div>
             <div className="flex-1 min-w-0">

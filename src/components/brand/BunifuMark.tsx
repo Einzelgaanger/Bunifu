@@ -22,7 +22,7 @@ export function BunifuMark({
       aria-label={title}
     >
       <title>{title}</title>
-      {!glyphOnly ? <rect width="40" height="40" rx="10" fill={blue} /> : null}
+      {!glyphOnly ? <rect width="40" height="40" rx="8" fill={blue} /> : null}
       <path
         d="M20 11.5c-5.2-2.4-9.2-1.6-11.5.2v16.2c2.6-1.8 6.8-2.6 11.5-.6"
         fill="none"

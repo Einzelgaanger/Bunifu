@@ -36,7 +36,7 @@ Deliverable preferences (in order):
 | Muted | `#6B7280` |
 
 - **Theme = white + orange.** Never forest/lime IOUX green.  
-- Display type: **Fredoka** (or closest friendly rounded sans). Body: Inter.  
+- Type: **Inter** throughout (formal campus product — avoid playful/rounded display fonts).  
 - No purple SaaS, no glass neon, no emoji spam.  
 - Use real screenshots from `pitch-assets/screenshots/` whenever showing product UI.
 

@@ -78,7 +78,7 @@ const MyLogin = () => {
             <CardHeader className="text-center pb-4">
               <div className="space-y-3">
                 <div className="flex justify-center">
-                  <div className="w-12 h-12 bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] rounded-full flex items-center justify-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#0F2744] to-[#0A1C33] rounded-full flex items-center justify-center">
                     <Shield className="h-6 w-6 text-white" />
                   </div>
                 </div>

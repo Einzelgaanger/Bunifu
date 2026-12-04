@@ -482,7 +482,7 @@ const Profile = () => {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-2xl font-semibold bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white">
+                      <div className="w-full h-full flex items-center justify-center text-2xl font-semibold bg-gradient-to-br from-[#0F2744] to-[#0A1C33] text-white">
                         {profile.full_name.split(' ').map((n: string) => n[0]).join('')}
                       </div>
                     )}

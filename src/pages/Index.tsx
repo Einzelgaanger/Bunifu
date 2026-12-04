@@ -87,7 +87,7 @@ const Index = () => {
             <p className="mk-brand" style={{ marginBottom: 12 }}>
               How it works
             </p>
-            <h2 style={{ color: "#FFFFFF", maxWidth: "16ch", fontFamily: "Fredoka, system-ui, sans-serif", fontSize: "clamp(28px,4vw,44px)", fontWeight: 700 }}>
+            <h2 style={{ color: "#FFFFFF", maxWidth: "16ch", fontFamily: "Inter, system-ui, sans-serif", fontSize: "clamp(28px,4vw,44px)", fontWeight: 600, letterSpacing: "-0.025em" }}>
               Sign in. Join your class. Build momentum.
             </h2>
           </Reveal>

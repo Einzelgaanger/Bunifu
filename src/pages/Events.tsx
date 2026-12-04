@@ -875,7 +875,7 @@ function EventCard({ event, onEdit, onDelete }: {
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow duration-200 h-full">
       {hasImage ? (
-        <div className="relative h-80 bg-gradient-to-br from-[#2563EB] to-[#EA580C]">
+        <div className="relative h-80 bg-gradient-to-br from-[#0F2744] to-[#EA580C]">
           <img
             src={event.image_url}
             alt={event.title}

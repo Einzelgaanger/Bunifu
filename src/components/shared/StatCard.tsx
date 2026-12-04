@@ -15,14 +15,14 @@ export type StatCardProps = {
 const barClass: Record<StatAccent, string> = {
   lime: "bg-[#F97316]",
   gold: "bg-[#F0C419]",
-  forest: "bg-[#2563EB]",
+  forest: "bg-[#0F2744]",
   red: "bg-red-600",
 };
 
 const iconWellClass: Record<StatAccent, string> = {
   lime: "bg-[#FFF7ED] text-[#EA580C]",
   gold: "bg-[#FFF8E0] text-[#8A6A00]",
-  forest: "bg-[#EFF6FF] text-[#2563EB]",
+  forest: "bg-[#E8EEF4] text-[#0F2744]",
   red: "bg-red-50 text-red-700",
 };
 
@@ -56,7 +56,7 @@ export function StatCard({
       <div className="flex items-start justify-between gap-2 pl-1.5">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold text-[#6B7280]">{label}</p>
-          <p className="mt-0.5 text-lg font-extrabold tracking-tight text-[#111827] sm:text-xl">
+          <p className="mt-0.5 text-lg font-semibold tracking-tight text-[#0F172A] sm:text-xl">
             {value}
           </p>
         </div>

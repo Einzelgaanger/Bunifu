@@ -259,27 +259,28 @@ Optional mini-diagram: `Student clients (PWA) → API/Auth → Postgres/Realtime
 
 ---
 
-## 13) Visual system — ORIGINAL Bunifu (white + orange) ⚠️
+## 13) Visual system — navy + orange + white ⚠️
 
-**Hard ban:** forest `#0E1F1A`, lime `#D3F36B`, IOUX green grammar, purple SaaS kits.
+**Hard ban:** forest `#0E1F1A`, lime `#D3F36B`, bright royal blue `#2563EB`, purple SaaS kits, playful rounded display fonts (Fredoka).
 
 ### Brand colors (use these)
 | Token | Hex | Use |
 |-------|-----|-----|
-| Orange primary | `#F97316` | CTAs, accents, active states, key numbers, accent ticks |
-| Orange deep | `#EA580C` | Hover / pressed / strong emphasis |
-| Orange soft | `#FFF7ED` | Callout panels, soft section fills |
-| Orange wash | `#FFEDD5` | Card tints, chip backgrounds |
-| Ink | `#111827` | Titles, primary text |
-| Muted | `#6B7280` | Secondary text |
-| Line | `#E5E7EB` | Borders / dividers |
-| Paper | `#FFFFFF` | Default slide background |
-| Warm ambient | `#FFFBF7` | Alternate section bg |
-| Near-black | `#0F172A` | Rare dark title slides only (still accent with orange) |
+| Navy primary | `#0F2744` | Structure, headers, primary buttons, wordmark tile |
+| Navy deep | `#0A1C33` | Hover / pressed navy |
+| Navy soft | `#E8EEF4` | Soft panels, selected washes |
+| Orange accent | `#F97316` | CTAs, accents, key numbers, accent ticks |
+| Orange deep | `#EA580C` | Hover / pressed orange |
+| Orange soft | `#FFF7ED` | Callout panels |
+| Ink | `#0F172A` | Titles, primary text |
+| Muted | `#64748B` | Secondary text |
+| Line | `#E2E8F0` | Borders / dividers |
+| Paper | `#FFFFFF` | Default slide / app background |
+| Ambient | `#F8FAFC` | Alternate section bg |
 
 ### Typography
-- **Display / wordmark:** **Fredoka** (Bunifu heritage) — friendly, creative, student-native  
-- **Body:** Inter or system UI sans  
+- **Display / wordmark:** **Inter** semibold — formal campus product (no playful rounded fonts)  
+- **Body:** Inter  
 - Titles bold; body 16–18pt equivalent; never walls of text  
 
 ### Layout / craft
@@ -296,7 +297,7 @@ Optional mini-diagram: `Student clients (PWA) → API/Auth → Postgres/Realtime
 
 ### Mark
 - Open book glyph + **orange** accent node on white or soft-orange tile.  
-- Wordmark **Bunifu** in Fredoka bold.
+- Wordmark **Bunifu** in Inter semibold.
 
 ---
 
@@ -492,7 +493,7 @@ Hard requirements:
 4) Use deep pitch-deck reasoning: causal problem logic, insight, mechanism, pilot metrics, clear ask
 5) Include 2–4 charts max that change beliefs (comparison matrix, pilot KPIs, optional funnel) — animate them
 6) Respect flow: tension before solution; demo after “why”; ask after pilot
-7) Fredoka-style display type; clean white slides; orange accent ticks
+7) Inter type; dark navy + orange + white; clean slides; orange accent ticks
 8) No invented traction; flag unknowns as [FOUNDER TO CONFIRM]
 9) Speaker notes usable as a 2-minute narration
 

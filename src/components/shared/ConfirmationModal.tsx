@@ -94,7 +94,7 @@ export function ConfirmationModal({
               "min-h-[48px] rounded-2xl px-5 text-sm font-bold text-white transition active:scale-[0.985]",
               destructive
                 ? "bg-red-700 hover:bg-red-800"
-                : "bg-[#2563EB] hover:bg-[#1D4ED8]",
+                : "bg-[#0F2744] hover:bg-[#0A1C33]",
             )}
             onClick={() => void handleConfirm()}
           >

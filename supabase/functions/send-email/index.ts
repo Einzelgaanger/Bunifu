@@ -35,17 +35,17 @@ serve(async (req) => {
       
       subject = 'Welcome to Bunifu - Confirm Your Email'
       htmlContent = `
-        <div style="font-family: 'Fredoka', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+        <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
           <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
             <div style="margin-bottom: 20px;">
               <img src="https://bunifu.onrender.com/logo.svg" alt="Bunifu Logo" style="width: 80px; height: 80px; margin-bottom: 15px;">
             </div>
-            <h1 style="color: #2563eb; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Fredoka', sans-serif;">Bunifu</h1>
-            <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Fredoka', sans-serif;">Where learning meets creativity</p>
+            <h1 style="color: #0F2744; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Inter', sans-serif;">Bunifu</h1>
+            <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Inter', sans-serif;">Where learning meets creativity</p>
           </div>
           
           <div style="background: white; padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
-            <h2 style="color: #1f2937; margin-bottom: 20px; font-size: 24px; font-weight: 600; font-family: 'Fredoka', sans-serif;">🎓 Welcome to Your Learning Journey!</h2>
+            <h2 style="color: #1f2937; margin-bottom: 20px; font-size: 24px; font-weight: 600; font-family: 'Inter', sans-serif;">🎓 Welcome to Your Learning Journey!</h2>
             <p style="color: #4b5563; line-height: 1.6; font-size: 16px; margin-bottom: 20px;">
               Hi there!<br><br>
               Thank you for signing up to Bunifu! We're excited to have you join our community of learners and creators.
@@ -56,13 +56,13 @@ serve(async (req) => {
 
             <div style="text-align: center; margin: 30px 0;">
               <a href="${siteUrl}/login" 
-                 style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 600; font-size: 18px; font-family: 'Fredoka', sans-serif; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); transition: all 0.3s ease;">
+                 style="background: linear-gradient(135deg, #0F2744 0%, #0A1C33 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 600; font-size: 18px; font-family: 'Inter', sans-serif; box-shadow: 0 4px 15px rgba(15, 39, 68, 0.3); transition: all 0.3s ease;">
                 ✨ Back to Login
               </a>
             </div>
 
-            <div style="background: #eff6ff; border-left: 4px solid #2563eb; padding: 20px; margin: 25px 0; border-radius: 8px;">
-              <h4 style="color: #1e40af; margin-bottom: 12px; font-size: 18px; font-weight: 600; font-family: 'Fredoka', sans-serif;">🚀 What's Next?</h4>
+            <div style="background: #eff6ff; border-left: 4px solid #0F2744; padding: 20px; margin: 25px 0; border-radius: 8px;">
+              <h4 style="color: #1e40af; margin-bottom: 12px; font-size: 18px; font-weight: 600; font-family: 'Inter', sans-serif;">🚀 What's Next?</h4>
               <ol style="color: #1e40af; padding-left: 20px; line-height: 1.8;">
                 <li>Check your inbox for the Supabase confirmation email</li>
                 <li>Click the confirmation link in that email</li>
@@ -100,7 +100,7 @@ serve(async (req) => {
       htmlContent = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #2563eb; margin-bottom: 10px;">🎓 Bunifu</h1>
+            <h1 style="color: #0F2744; margin-bottom: 10px;">🎓 Bunifu</h1>
             <p style="color: #6b7280; font-size: 18px;">Where learning meets creativity</p>
           </div>
           
@@ -118,7 +118,7 @@ serve(async (req) => {
             <p style="margin: 8px 0;"><strong>Admission Number:</strong> ${admissionNumber}</p>
           </div>
 
-          <div style="background: #eff6ff; border-left: 4px solid #2563eb; padding: 15px; margin-bottom: 25px;">
+          <div style="background: #eff6ff; border-left: 4px solid #0F2744; padding: 15px; margin-bottom: 25px;">
             <h4 style="color: #1e40af; margin-bottom: 10px;">🚀 Getting Started</h4>
             <ol style="color: #1e40af; padding-left: 20px;">
               <li>Visit your Bunifu dashboard</li>
@@ -131,7 +131,7 @@ serve(async (req) => {
 
           <div style="text-align: center; margin-top: 30px;">
             <a href="${Deno.env.get('SITE_URL') || 'http://localhost:8083'}/login" 
-               style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
+               style="background: #0F2744; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
               Login to Bunifu
             </a>
           </div>
@@ -148,7 +148,7 @@ serve(async (req) => {
       htmlContent = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #2563eb; margin-bottom: 10px;">🎓 Bunifu</h1>
+            <h1 style="color: #0F2744; margin-bottom: 10px;">🎓 Bunifu</h1>
             <p style="color: #6b7280; font-size: 18px;">Where learning meets creativity</p>
           </div>
           
@@ -175,7 +175,7 @@ serve(async (req) => {
 
           <div style="text-align: center; margin-top: 30px;">
             <a href="${Deno.env.get('SITE_URL') || 'http://localhost:8083'}/login" 
-               style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
+               style="background: #0F2744; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
               Login with New Password
             </a>
           </div>

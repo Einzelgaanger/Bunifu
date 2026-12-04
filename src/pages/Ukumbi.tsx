@@ -300,7 +300,7 @@ export default function Ukumbi() {
                           <div className={`relative text-sm leading-snug break-words px-2 py-2 rounded-lg max-w-xs ${
                               isOwn 
                               ? 'bg-gradient-to-r from-orange-100 to-orange-200 text-orange-900 ml-auto' 
-                              : 'bg-gradient-to-r from-[#DBEAFE] to-[#EFF6FF] text-[#1E3A8A] mr-auto'
+                              : 'bg-gradient-to-r from-[#D7E0EA] to-[#E8EEF4] text-[#0F2744] mr-auto'
                           }`}>
                             {/* Custom triangle tail for message bubble */}
                             <div className={`absolute top-1 w-0 h-0 ${

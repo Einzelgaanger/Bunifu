@@ -36,7 +36,7 @@ const Login = () => {
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(105deg, rgba(15,23,42,0.92) 0%, rgba(29,78,216,0.55) 42%, rgba(249,115,22,0.32) 68%, rgba(17,24,39,0.55) 100%)",
+            "linear-gradient(105deg, rgba(10,28,51,0.94) 0%, rgba(15,39,68,0.82) 42%, rgba(249,115,22,0.28) 72%, rgba(15,23,42,0.6) 100%)",
         }}
       />
 
@@ -46,13 +46,13 @@ const Login = () => {
             <div className="mb-6 flex items-center gap-3">
               <BunifuMark className="h-12 w-12" />
               <div>
-                <p className="font-display text-2xl font-bold tracking-tight">{BRAND.name}</p>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F97316]">
+                <p className="text-2xl font-semibold tracking-tight">{BRAND.name}</p>
+                <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#F97316]">
                   {BRAND.tagline}
                 </p>
               </div>
             </div>
-            <h1 className="font-display max-w-[14ch] text-3xl font-bold leading-tight tracking-tight text-[#FFFFFF] sm:text-4xl">
+            <h1 className="max-w-[14ch] text-3xl font-semibold leading-tight tracking-tight text-[#FFFFFF] sm:text-4xl">
               Sign in to your campus
             </h1>
             <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-white/75">
@@ -61,8 +61,8 @@ const Login = () => {
           </div>
 
           <div className="w-full max-w-md justify-self-center lg:justify-self-end">
-            <div className="rounded-2xl bg-white p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.35)]">
-              <h2 className="font-display text-xl font-bold text-[#111827]">
+            <div className="rounded-lg bg-white p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.35)]">
+              <h2 className="text-xl font-semibold text-[#0F172A]">
                 Welcome to {BRAND.name}
               </h2>
               <p className="mt-1 text-sm font-medium text-[#6B7280]">
@@ -83,7 +83,7 @@ const Login = () => {
 
               <Button
                 type="button"
-                className="btn-primary mt-5 h-12 w-full rounded-2xl"
+                className="btn-primary mt-5 h-12 w-full rounded-md"
                 onClick={handleGoogleAuth}
                 disabled={loading}
               >
@@ -112,7 +112,7 @@ const Login = () => {
                 </Link>
                 <Link
                   to="/demo"
-                  className="text-sm font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                  className="text-sm font-semibold text-[#0F2744] hover:text-[#0A1C33]"
                 >
                   Use demo login →
                 </Link>

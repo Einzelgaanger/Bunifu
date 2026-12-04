@@ -113,7 +113,7 @@ const Insights = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#F97316] text-white">
+            <div className="p-2 rounded-xl bg-gradient-to-br from-[#0F2744] to-[#F97316] text-white">
               <Brain className="h-6 w-6" />
             </div>
             <div>
@@ -173,7 +173,7 @@ const Insights = () => {
         {insights && !insights.error && (
           <>
             {/* Greeting */}
-            <Card className="border-0 shadow-lg bg-gradient-to-r from-[#EFF6FF] to-[#FFF7ED]">
+            <Card className="border-0 shadow-lg bg-gradient-to-r from-[#E8EEF4] to-[#FFF7ED]">
               <CardContent className="p-6">
                 <p className="text-lg font-medium text-foreground">{insights.greeting}</p>
               </CardContent>
