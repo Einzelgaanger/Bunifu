@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Wallet, Smartphone, Sparkles, Briefcase, Calendar, Award, Brain, Users } from 'lucide-react';
+import { Smartphone, Sparkles, Briefcase, Calendar, Award, Brain, Users } from 'lucide-react';
 import { useWallet } from '@/hooks/useWallet';
 import { WalletTopUpDialog } from '@/components/wallet/WalletTopUpDialog';
 import { fetchRecentTransactions } from '@/lib/walletService';
@@ -19,7 +21,7 @@ const ACTION_ICONS: Record<string, React.ElementType> = {
   ai_collab_match: Sparkles,
 };
 
-export default function Wallet() {
+export default function WalletPage() {
   const { balance, costs, loading, refresh } = useWallet();
   const [topUpOpen, setTopUpOpen] = useState(false);
   const [transactions, setTransactions] = useState<Array<Record<string, unknown>>>([]);
@@ -30,30 +32,25 @@ export default function Wallet() {
 
   return (
     <AppLayout>
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Wallet className="h-7 w-7 text-primary" />
-              Credits Wallet
-            </h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Load via M-Pesa · 1 credit = 1 KES
-            </p>
-          </div>
-          <Button onClick={() => setTopUpOpen(true)}>
-            <Smartphone className="h-4 w-4 mr-2" />
-            Top Up
-          </Button>
-        </div>
+      <div className="portal-page max-w-2xl mx-auto space-y-6">
+        <PageHeader
+          title="Credits Wallet"
+          subtitle="Load via M-Pesa · 1 credit = 1 KES"
+          actions={
+            <Button onClick={() => setTopUpOpen(true)}>
+              <Smartphone className="h-4 w-4 mr-2" />
+              Top Up
+            </Button>
+          }
+        />
 
-        <Card>
+        <Card className="border-[#E2E8F0]">
           <CardContent className="pt-6 text-center">
-            <p className="text-sm text-muted-foreground">Available balance</p>
-            <p className="text-5xl font-bold text-primary mt-1">
+            <p className="text-sm text-[#64748B]">Available balance</p>
+            <p className="text-5xl font-bold text-[#0F2744] mt-1">
               {loading ? '...' : balance}
             </p>
-            <p className="text-sm text-muted-foreground mt-1">credits</p>
+            <p className="text-sm text-[#64748B] mt-1">credits</p>
           </CardContent>
         </Card>
 
@@ -89,21 +86,21 @@ export default function Wallet() {
           </CardHeader>
           <CardContent>
             {transactions.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-4">No transactions yet</p>
+              <EmptyState title="No transactions yet" description="Top up credits to unlock premium features." />
             ) : (
               <div className="space-y-2">
                 {transactions.map((tx) => (
-                  <div key={String(tx.id)} className="flex justify-between items-center text-sm py-2 border-b last:border-0">
+                  <div key={String(tx.id)} className="flex justify-between items-center text-sm py-2 border-b border-[#E2E8F0] last:border-0">
                     <div>
                       <span className="capitalize font-medium">{String(tx.type)}</span>
                       {tx.action_key && (
-                        <span className="text-xs text-muted-foreground ml-2">{String(tx.action_key)}</span>
+                        <span className="text-xs text-[#64748B] ml-2">{String(tx.action_key)}</span>
                       )}
                       {tx.mpesa_receipt && (
-                        <p className="text-xs text-muted-foreground">{String(tx.mpesa_receipt)}</p>
+                        <p className="text-xs text-[#64748B]">{String(tx.mpesa_receipt)}</p>
                       )}
                     </div>
-                    <span className={tx.type === 'spend' ? 'text-destructive font-medium' : 'text-green-600 font-medium'}>
+                    <span className={tx.type === 'spend' ? 'text-destructive font-medium' : 'text-[#EA580C] font-medium'}>
                       {tx.type === 'spend' ? '-' : '+'}{String(tx.amount)}
                     </span>
                   </div>
