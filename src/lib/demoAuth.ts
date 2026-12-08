@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { DEMO_ACCOUNTS, type DemoAccount } from "@/lib/brand";
+import { isDemoAdminAllowed, isDemoModeAllowed } from "@/lib/demoGate";
 import {
   clearLocalDemoSession,
   setLocalDemoSession,
@@ -11,6 +12,18 @@ export type DemoLoginResult = {
   redirectTo: string;
   mode: "supabase" | "local";
 };
+
+/**
+ * Demo Auth passwords come from env only (never hardcoded).
+ * Set VITE_DEMO_PASSWORD locally/staging when VITE_ENABLE_DEMO=true.
+ */
+function getDemoPassword(): string {
+  const password = import.meta.env.VITE_DEMO_PASSWORD as string | undefined;
+  if (!password) {
+    throw new Error("VITE_DEMO_PASSWORD is not set — demo Auth login unavailable.");
+  }
+  return password;
+}
 
 async function ensureProfile(account: DemoAccount, userId: string) {
   const { data: existing } = await supabase
@@ -78,31 +91,80 @@ function redirectFor(account: DemoAccount) {
 }
 
 async function trySupabaseDemoLogin(account: DemoAccount): Promise<string | null> {
-  // Prefer existing auth users. Project currently errors on auth.users insert
-  // ("Database error saving new user"), so we do not attempt signup here —
-  // DemoLogin falls back to a local walkthrough session instead.
+  let password: string;
+  try {
+    password = getDemoPassword();
+  } catch {
+    return null;
+  }
   const { data: signedIn, error: signInError } = await supabase.auth.signInWithPassword({
     email: account.email,
-    password: account.password,
+    password,
   });
 
   if (!signInError && signedIn.user) {
     return signedIn.user.id;
   }
 
+  const { data: signedUp, error: signUpError } = await supabase.auth.signUp({
+    email: account.email,
+    password,
+    options: {
+      data: {
+        full_name: account.fullName,
+        role: account.role,
+        is_demo: true,
+      },
+    },
+  });
+
+  if (!signUpError && signedUp.user) {
+    if (signedUp.session) return signedUp.user.id;
+
+    const retry = await supabase.auth.signInWithPassword({
+      email: account.email,
+      password,
+    });
+    if (!retry.error && retry.data.user) return retry.data.user.id;
+  }
+
   if (signInError) {
     console.warn("Supabase demo sign-in unavailable:", signInError.message);
+  }
+  if (signUpError) {
+    console.warn("Supabase demo sign-up unavailable:", signUpError.message);
   }
   return null;
 }
 
 /**
- * Prefer real Supabase auth. If project signup/login is broken, fall back to a
- * local-only demo session so pitch / QA walkthroughs still work.
+ * Prefer real Supabase auth. Local synthetic sessions are for non-production
+ * student/employer walkthroughs only — never for admin.
  */
 export async function loginAsDemo(accountId: DemoAccount["id"]): Promise<DemoLoginResult> {
+  if (!isDemoModeAllowed()) {
+    throw new Error("Demo logins are disabled in this environment.");
+  }
+
   const account = DEMO_ACCOUNTS.find((a) => a.id === accountId);
   if (!account) throw new Error("Unknown demo account");
+
+  if (account.role === "admin" && !isDemoAdminAllowed()) {
+    // Allow real Supabase admin demo user only — no local bypass
+    const userId = await trySupabaseDemoLogin(account);
+    if (!userId) {
+      throw new Error(
+        "Demo admin requires a real Auth user. Local admin walkthrough is disabled.",
+      );
+    }
+    clearLocalDemoSession();
+    try {
+      await ensureProfile(account, userId);
+    } catch (err) {
+      console.warn("Demo profile ensure skipped:", err);
+    }
+    return { account, userId, redirectTo: redirectFor(account), mode: "supabase" };
+  }
 
   try {
     const userId = await trySupabaseDemoLogin(account);
@@ -116,18 +178,19 @@ export async function loginAsDemo(accountId: DemoAccount["id"]): Promise<DemoLog
       return { account, userId, redirectTo: redirectFor(account), mode: "supabase" };
     }
   } catch (err) {
-    console.warn("Supabase demo login failed, using local demo session:", err);
+    console.warn("Supabase demo login failed:", err);
   }
 
-  // Local walkthrough mode (no auth.users row)
+  if (account.role === "admin") {
+    throw new Error("Local demo admin is not allowed.");
+  }
+
   try {
     await supabase.auth.signOut();
   } catch {
     /* ignore */
   }
   setLocalDemoSession(account.id);
-
-  // Notify AuthProvider immediately
   window.dispatchEvent(new CustomEvent("bunifu:demo-login", { detail: { accountId: account.id } }));
 
   return {
@@ -136,4 +199,9 @@ export async function loginAsDemo(accountId: DemoAccount["id"]): Promise<DemoLog
     redirectTo: redirectFor(account),
     mode: "local",
   };
+}
+
+export function listVisibleDemoAccounts(): DemoAccount[] {
+  if (!isDemoModeAllowed()) return [];
+  return DEMO_ACCOUNTS.filter((a) => a.role !== "admin" || isDemoAdminAllowed());
 }

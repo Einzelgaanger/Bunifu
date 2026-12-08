@@ -4,16 +4,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { PageBlockSkeleton } from '@/components/ui/page-skeletons';
-import { isDemoEmail, DEMO_ACCOUNTS } from '@/lib/brand';
-import { getLocalDemoAccount } from '@/lib/demoSession';
-
 interface AdminGuardProps {
   children: React.ReactNode;
+  /** System console requires super_admin. School admins are redirected. */
   requiredRole?: 'admin' | 'super_admin';
 }
 
-const AdminGuard = ({ children, requiredRole = 'admin' }: AdminGuardProps) => {
-  const { user, loading } = useAuth();
+const AdminGuard = ({ children, requiredRole = 'super_admin' }: AdminGuardProps) => {
+  const { user, loading, isDemo } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [checkingRole, setCheckingRole] = useState(true);
@@ -27,21 +25,21 @@ const AdminGuard = ({ children, requiredRole = 'admin' }: AdminGuardProps) => {
         return;
       }
 
-      const demoAccount =
-        getLocalDemoAccount() ||
-        (isDemoEmail(user.email)
-          ? DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === user.email!.toLowerCase())
-          : null);
-      if (demoAccount?.role === 'admin') {
-        setCheckingRole(false);
+      // Never trust client-only / local demo sessions for admin (SEC-002)
+      if (isDemo || user.app_metadata?.provider === 'demo') {
+        toast({
+          title: 'Access Denied',
+          description: 'Admin requires a real authenticated account.',
+          variant: 'destructive',
+        });
+        navigate('/admin/login');
         return;
       }
 
       try {
-        // Check user's role in profiles table
         const { data: profile, error } = await supabase
           .from('profiles')
-          .select('role')
+          .select('role, university_id')
           .eq('user_id', user.id)
           .single();
 
@@ -66,15 +64,21 @@ const AdminGuard = ({ children, requiredRole = 'admin' }: AdminGuardProps) => {
           return;
         }
 
-        // Check if user has required role
-        const hasAccess = requiredRole === 'super_admin' 
-          ? profile.role === 'super_admin'
-          : profile.role === 'admin' || profile.role === 'super_admin';
+        // School admin → dedicated portal
+        if (profile.role === 'admin' && profile.university_id) {
+          navigate('/school-admin');
+          return;
+        }
+
+        const hasAccess =
+          requiredRole === 'super_admin'
+            ? profile.role === 'super_admin'
+            : profile.role === 'admin' || profile.role === 'super_admin';
 
         if (!hasAccess) {
           toast({
             title: "Access Denied",
-            description: `You need ${requiredRole} privileges to access this page.`,
+            description: "You need system admin privileges to access this page.",
             variant: "destructive",
           });
           navigate('/admin/login');
@@ -96,7 +100,6 @@ const AdminGuard = ({ children, requiredRole = 'admin' }: AdminGuardProps) => {
     checkAdminAccess();
   }, [user, loading, navigate, toast, requiredRole]);
 
-  // Show loading while checking authentication and role
   if (loading || checkingRole) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
