@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,10 +14,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { FeedPageSkeleton } from "@/components/ui/page-skeletons";
 import { createPremiumContent } from "@/lib/walletService";
 import { WalletTopUpDialog, PremiumCostLabel } from "@/components/wallet/WalletTopUpDialog";
 import { useWallet } from "@/hooks/useWallet";
+import { resolveDemoProfile, resolveUserProfile } from "@/lib/resolveUserProfile";
+import { DEMO_UNIVERSITY_ID } from "@/lib/demoSession";
+import { isSafeHttpsUrl } from "@/lib/safeUrl";
 import { 
   Plus, 
   Briefcase, 
@@ -75,11 +80,11 @@ interface Country {
 // Helper functions
 function getJobTypeColor(jobType: string) {
   switch (jobType) {
-    case 'full_time': return 'bg-green-100 text-green-800';
-    case 'part_time': return 'bg-blue-100 text-blue-800';
-    case 'internship': return 'bg-purple-100 text-purple-800';
-    case 'contract': return 'bg-orange-100 text-orange-800';
-    default: return 'bg-gray-100 text-gray-800';
+    case 'full_time': return 'bg-[#E8EEF4] text-[#0F2744]';
+    case 'part_time': return 'bg-[#FFF7ED] text-[#C2410C]';
+    case 'internship': return 'bg-[#FEF3C7] text-[#92400E]';
+    case 'contract': return 'bg-[#FFF7ED] text-[#EA580C]';
+    default: return 'bg-[#F1F5F9] text-[#0F172A]';
   }
 }
 
@@ -227,7 +232,7 @@ function JobCard({ job }: { job: JobPosting }) {
 
         <div className="mt-auto">
           <div className="flex gap-2">
-            {job.application_url && !isExpired && (
+            {job.application_url && isSafeHttpsUrl(job.application_url) && !isExpired && (
               <Button size="sm" className="flex-1" asChild>
                 <a href={job.application_url} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-4 w-4 mr-1" />
@@ -301,18 +306,14 @@ export default function Ajira() {
       return;
     }
     try {
-      // First get the current user's university
-      const { data: userProfile, error: profileError } = await supabase
-        .from('profiles')
-        .select(`
-          university_id,
-          country_id
-        `)
-        .eq('user_id', user.id)
-        .single();
+      const userProfile = await resolveUserProfile(user, "university_id, country_id");
 
-      if (profileError || !userProfile) {
-        console.error('Error fetching user profile:', profileError);
+      if (!userProfile) {
+        setJobPostings([]);
+        setMyUniversityJobs([]);
+        setAllJobs([]);
+        setFilteredJobs([]);
+        setLoading(false);
         return;
       }
 
@@ -332,15 +333,21 @@ export default function Ajira() {
 
       // Disambiguate profiles embed (same FK also points at wall_of_fame_mv). Skip
       // .eq(profiles.university_id) when university_id is null — PostgREST returns 400.
+      const isDemoProfile = Boolean(resolveDemoProfile(user)) ||
+        userProfile.university_id === DEMO_UNIVERSITY_ID;
+
       let myUniJobs: JobPosting[] = [];
-      if (userProfile.university_id) {
+      if (userProfile.university_id && !isDemoProfile) {
         const { data, error: myUniError } = await (supabase as any)
           .from('job_postings')
           .select(jobPostingProfileSelect)
           .eq('profiles.university_id', userProfile.university_id)
           .order('created_at', { ascending: false });
-        if (myUniError) throw myUniError;
-        myUniJobs = (data as JobPosting[]) || [];
+        if (myUniError) {
+          console.warn('University jobs fetch skipped:', myUniError.message);
+        } else {
+          myUniJobs = (data as JobPosting[]) || [];
+        }
       }
 
       const { data: allJobsData, error: allJobsError } = await (supabase as any)
@@ -348,7 +355,16 @@ export default function Ajira() {
         .select(jobPostingProfileSelect)
         .order('created_at', { ascending: false });
 
-      if (allJobsError) throw allJobsError;
+      if (allJobsError) {
+        if (isDemoProfile) {
+          setJobPostings([]);
+          setMyUniversityJobs([]);
+          setAllJobs([]);
+          setFilteredJobs([]);
+          return;
+        }
+        throw allJobsError;
+      }
 
       const myUniId = userProfile.university_id;
       
@@ -387,16 +403,22 @@ export default function Ajira() {
       setAllJobs(sortedAllJobs);
       setJobPostings(sortedMyUniJobs); // Default to university jobs
     } catch (error) {
-      console.error('Error fetching job postings:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load job postings.",
-        variant: "destructive",
-      });
+      setJobPostings([]);
+      setMyUniversityJobs([]);
+      setAllJobs([]);
+      setFilteredJobs([]);
+      if (!resolveDemoProfile(user)) {
+        console.warn('Error fetching job postings:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load job postings.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setLoading(false);
     }
-  }, [user?.id, toast]);
+  }, [user?.id, toast, user]);
 
   const fetchAvailableCountries = async () => {
     try {
@@ -483,6 +505,16 @@ export default function Ajira() {
         return;
       }
 
+      const trimmedApplicationUrl = formData.application_url.trim();
+      if (trimmedApplicationUrl && !isSafeHttpsUrl(trimmedApplicationUrl)) {
+        toast({
+          title: "Invalid application URL",
+          description: "Use a secure https link with no embedded credentials.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       setIsCreating(true);
 
       const result = await createPremiumContent('post_job', {
@@ -493,7 +525,7 @@ export default function Ajira() {
         location: formData.location,
         salary_range: formData.salary_range || null,
         application_deadline: formData.application_deadline,
-        application_url: formData.application_url || null,
+        application_url: trimmedApplicationUrl || null,
         contact_email: formData.contact_email || null,
         requirements: formData.requirements,
         benefits: formData.benefits || null,
@@ -574,23 +606,19 @@ export default function Ajira() {
    
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-2">Ajira</h1>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              Discover job opportunities and internships in your student community
-            </p>
-          </div>
-          
-          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={resetForm} className="w-full sm:w-auto">
-                <Plus className="h-4 w-4 mr-2" />
-                Post Job
-              </Button>
-            </DialogTrigger>
+      <div className="portal-page max-w-6xl mx-auto space-y-6">
+        <PageHeader
+          title="Ajira"
+          subtitle="Discover job opportunities and internships in your student community"
+          actions={
+            <Button onClick={() => { resetForm(); setIsCreateDialogOpen(true); }} className="w-full sm:w-auto">
+              <Plus className="h-4 w-4 mr-2" />
+              Post Job
+            </Button>
+          }
+        />
+
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogContent className="max-h-[min(90dvh,100%)] max-w-2xl overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Post a Job Opportunity</DialogTitle>
@@ -783,11 +811,10 @@ export default function Ajira() {
                 </Button>
               </DialogFooter>
             </DialogContent>
-          </Dialog>
-        </div>
+        </Dialog>
 
         {/* Search and Filter Section */}
-        <div className="bg-white rounded-lg border p-4 mb-6">
+        <div className="bg-white rounded-lg border border-[#E2E8F0] p-4">
           <div className="space-y-4">
             {/* Main Search Bar */}
             <div className="flex flex-col sm:flex-row gap-3">
@@ -910,17 +937,16 @@ export default function Ajira() {
             </div>
 
             {myUniversityJobs.length === 0 && (
-              <div className="text-center py-12">
-                <Building className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">No campus jobs yet</h3>
-                <p className="text-muted-foreground mb-4">
-                  Be the first to post a job opportunity for your campus!
-                </p>
-                <Button onClick={() => setIsCreateDialogOpen(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Post First Campus Job
-                </Button>
-              </div>
+              <EmptyState
+                title="No campus jobs yet"
+                description="Be the first to post a job opportunity for your campus!"
+                action={
+                  <Button onClick={() => setIsCreateDialogOpen(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Post First Campus Job
+                  </Button>
+                }
+              />
             )}
           </TabsContent>
           
@@ -934,17 +960,16 @@ export default function Ajira() {
             </div>
 
             {allJobs.length === 0 && (
-              <div className="text-center py-12">
-                <Globe className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">No global jobs yet</h3>
-                <p className="text-muted-foreground mb-4">
-                  Be the first to post a global job opportunity!
-                </p>
-                <Button onClick={() => setIsCreateDialogOpen(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Post First Global Job
-                </Button>
-              </div>
+              <EmptyState
+                title="No global jobs yet"
+                description="Be the first to post a global job opportunity!"
+                action={
+                  <Button onClick={() => setIsCreateDialogOpen(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Post First Global Job
+                  </Button>
+                }
+              />
             )}
           </TabsContent>
         </Tabs>
@@ -1005,7 +1030,7 @@ export default function Ajira() {
               )}
 
               <div className="flex flex-col sm:flex-row gap-2">
-                {selectedJob.application_url && (
+                {selectedJob.application_url && isSafeHttpsUrl(selectedJob.application_url) && (
                   <Button className="flex-1" asChild>
                     <a href={selectedJob.application_url} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="h-4 w-4 mr-2" />

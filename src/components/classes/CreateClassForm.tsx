@@ -197,9 +197,11 @@ const CreateClassForm = ({ onSuccess, onCancel }: CreateClassFormProps) => {
     if (error) {
       // Fallback to manual generation if RPC fails
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      const bytes = new Uint8Array(6);
+      crypto.getRandomValues(bytes);
       let result = '';
       for (let i = 0; i < 6; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
+        result += chars.charAt(bytes[i] % chars.length);
       }
       return result;
     }

@@ -89,7 +89,7 @@ export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievement
         file,
         preview: URL.createObjectURL(file),
         type: isImage ? 'image' : 'video',
-        id: Math.random().toString(36).substr(2, 9)
+        id: crypto.randomUUID()
       };
 
       setMediaFiles(prev => [...prev, mediaFile]);
@@ -113,7 +113,7 @@ export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievement
 
   const uploadMediaFile = async (mediaFile: MediaFile): Promise<string> => {
     const fileExt = mediaFile.file.name.split('.').pop();
-    const fileName = `${user?.id}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
+    const fileName = `${user?.id}-${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
     const filePath = `achievements/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
@@ -183,7 +183,7 @@ export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievement
           if (mediaFile.type === 'video') {
             const thumbnailBlob = await generateVideoThumbnail(mediaFile.file);
             if (thumbnailBlob) {
-              const thumbnailName = `${user.id}-${Date.now()}-thumb-${Math.random().toString(36).substr(2, 9)}.jpg`;
+              const thumbnailName = `${user.id}-${Date.now()}-thumb-${crypto.randomUUID()}.jpg`;
               const thumbnailPath = `achievements/thumbnails/${thumbnailName}`;
               const thumbnailFile = new File([thumbnailBlob], thumbnailName, { type: 'image/jpeg' });
               const { error: thumbError } = await supabase.storage
@@ -220,6 +220,14 @@ export function CreateAchievementForm({ onSuccess, onCancel }: CreateAchievement
             variant: "destructive",
           });
           setWalletOpen(true);
+          return;
+        }
+        if (result.error?.includes('Demo walkthrough') || result.error?.includes('Not authenticated')) {
+          toast({
+            title: "Sign in required",
+            description: result.error,
+            variant: "destructive",
+          });
           return;
         }
         throw new Error(result.error ?? 'Failed to post');
