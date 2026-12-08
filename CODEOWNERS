@@ -1,0 +1,8 @@
+# Security-sensitive paths — require review when a CODEOWNERS-aware ruleset is enabled
+/supabase/functions/ @Einzelgaanger
+/supabase/migrations/ @Einzelgaanger
+/.github/ @Einzelgaanger
+/src/lib/walletService.ts @Einzelgaanger
+/src/lib/demoAuth.ts @Einzelgaanger
+/src/lib/demoGate.ts @Einzelgaanger
+/src/components/AdminGuard.tsx @Einzelgaanger

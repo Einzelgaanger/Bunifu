@@ -1,0 +1,25 @@
+﻿# Secrets and credentials (best-effort — never paste values into chat)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+**/service-account*.json
+**/*credentials*.json
+
+# Local dumps / temp
+*.sqlite
+*.sql.gz
+*.dump
+supabase/.temp/
+Untitled
+**/Untitled
+
+# Build output noise
+dist/
+dev-dist/
+node_modules/
