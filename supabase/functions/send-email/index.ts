@@ -1,268 +1,171 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authenticateRequest, createServiceClient } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-internal-email-secret",
+};
+
+const ALLOWED_TYPES = new Set([
+  "email_confirmation",
+  "welcome",
+  "password_reset",
+  "application_decision",
+]);
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-// Resend API configuration
-const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
-const RESEND_API_URL = 'https://api.resend.com/emails'
+function authorizeCaller(req: Request): Promise<Response | { ok: true; userId?: string }> {
+  const internal = Deno.env.get("INTERNAL_EMAIL_SECRET") ?? "";
+  const headerSecret = req.headers.get("x-internal-email-secret") ?? "";
+  if (internal && headerSecret && headerSecret === internal) {
+    return Promise.resolve({ ok: true });
+  }
+
+  return authenticateRequest(req).then(async (auth) => {
+    if (auth instanceof Response) return auth;
+
+    const service = createServiceClient();
+    const { data: profile } = await service
+      .from("profiles")
+      .select("role")
+      .eq("user_id", auth.user.id)
+      .maybeSingle();
+
+    const role = (profile as { role?: string } | null)?.role;
+    if (!role || !["admin", "super_admin"].includes(role)) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    return { ok: true, userId: auth.user.id };
+  });
+}
 
 serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const { email, type, name, password, admissionNumber } = await req.json()
+    const gate = await authorizeCaller(req);
+    if (gate instanceof Response) return gate;
 
-    // Create a Supabase client with the service role key
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
-
-    let subject = ''
-    let htmlContent = ''
-
-    if (type === 'email_confirmation') {
-      // Generate the confirmation URL
-      const siteUrl = Deno.env.get('SITE_URL') || 'https://bunifu.onrender.com'
-      const confirmationUrl = `${siteUrl}/class-selection`
-      
-      subject = 'Welcome to Bunifu - Confirm Your Email'
-      htmlContent = `
-        <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
-          <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-            <div style="margin-bottom: 20px;">
-              <img src="https://bunifu.onrender.com/logo.svg" alt="Bunifu Logo" style="width: 80px; height: 80px; margin-bottom: 15px;">
-            </div>
-            <h1 style="color: #0F2744; margin: 0; font-size: 32px; font-weight: 700; font-family: 'Inter', sans-serif;">Bunifu</h1>
-            <p style="color: #6b7280; font-size: 18px; margin: 8px 0 0 0; font-weight: 500; font-family: 'Inter', sans-serif;">Where learning meets creativity</p>
-          </div>
-          
-          <div style="background: white; padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
-            <h2 style="color: #1f2937; margin-bottom: 20px; font-size: 24px; font-weight: 600; font-family: 'Inter', sans-serif;">🎓 Welcome to Your Learning Journey!</h2>
-            <p style="color: #4b5563; line-height: 1.6; font-size: 16px; margin-bottom: 20px;">
-              Hi there!<br><br>
-              Thank you for signing up to Bunifu! We're excited to have you join our community of learners and creators.
-            </p>
-            <p style="color: #4b5563; line-height: 1.6; font-size: 16px; margin-bottom: 25px;">
-              Please check your inbox for the official confirmation email from Supabase. Click the confirmation link in that email to verify your account, then return here to continue.
-            </p>
-
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${siteUrl}/login" 
-                 style="background: linear-gradient(135deg, #0F2744 0%, #0A1C33 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 600; font-size: 18px; font-family: 'Inter', sans-serif; box-shadow: 0 4px 15px rgba(15, 39, 68, 0.3); transition: all 0.3s ease;">
-                ✨ Back to Login
-              </a>
-            </div>
-
-            <div style="background: #eff6ff; border-left: 4px solid #0F2744; padding: 20px; margin: 25px 0; border-radius: 8px;">
-              <h4 style="color: #1e40af; margin-bottom: 12px; font-size: 18px; font-weight: 600; font-family: 'Inter', sans-serif;">🚀 What's Next?</h4>
-              <ol style="color: #1e40af; padding-left: 20px; line-height: 1.8;">
-                <li>Check your inbox for the Supabase confirmation email</li>
-                <li>Click the confirmation link in that email</li>
-                <li>Return here and log in with your credentials</li>
-                <li>Choose your university and class</li>
-                <li>Submit your application for approval</li>
-                <li>Start learning and earning points!</li>
-              </ol>
-            </div>
-
-            <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px;">
-              <p style="color: #92400e; margin: 0; font-size: 14px; font-weight: 500;">
-                <strong>Important:</strong> Please use your school email address for registration to ensure your application is processed correctly.
-              </p>
-            </div>
-          </div>
-
-          <div style="text-align: center; padding: 20px; background: white; border-radius: 15px; box-shadow: 0 3px 10px rgba(0,0,0,0.05);">
-            <p style="color: #6b7280; font-size: 14px; margin: 0; line-height: 1.5;">
-              If you didn't create an account with Bunifu, you can safely ignore this email.<br>
-              This confirmation link will expire in 24 hours.
-            </p>
-          </div>
-
-          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-            <p style="color: #9ca3af; font-size: 12px; margin: 0;">
-              © 2025 Bunifu. All rights reserved.<br>
-              <a href="https://bunifu.onrender.com" style="color: #6b7280; text-decoration: none;">Visit our website</a>
-            </p>
-          </div>
-        </div>
-      `
-    } else if (type === 'welcome') {
-      subject = 'Welcome to Bunifu - Your Login Credentials'
-      htmlContent = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #0F2744; margin-bottom: 10px;">🎓 Bunifu</h1>
-            <p style="color: #6b7280; font-size: 18px;">Where learning meets creativity</p>
-          </div>
-          
-          <div style="background: #f8fafc; padding: 25px; border-radius: 10px; margin-bottom: 25px;">
-            <h2 style="color: #1f2937; margin-bottom: 15px;">Welcome, ${name}!</h2>
-            <p style="color: #4b5563; line-height: 1.6;">
-              Your account has been successfully created on Bunifu. Below are your login credentials:
-            </p>
-          </div>
-
-          <div style="background: #ffffff; border: 2px solid #e5e7eb; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
-            <h3 style="color: #1f2937; margin-bottom: 15px;">🔐 Login Information</h3>
-            <p style="margin: 8px 0;"><strong>Email:</strong> ${email}</p>
-            <p style="margin: 8px 0;"><strong>Password:</strong> <code style="background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">${password}</code></p>
-            <p style="margin: 8px 0;"><strong>Admission Number:</strong> ${admissionNumber}</p>
-          </div>
-
-          <div style="background: #eff6ff; border-left: 4px solid #0F2744; padding: 15px; margin-bottom: 25px;">
-            <h4 style="color: #1e40af; margin-bottom: 10px;">🚀 Getting Started</h4>
-            <ol style="color: #1e40af; padding-left: 20px;">
-              <li>Visit your Bunifu dashboard</li>
-              <li>Explore your units and courses</li>
-              <li>Start uploading notes and past papers</li>
-              <li>Engage with classmates through comments</li>
-              <li>Track your progress and earn points!</li>
-            </ol>
-          </div>
-
-          <div style="text-align: center; margin-top: 30px;">
-            <a href="${Deno.env.get('SITE_URL') || 'http://localhost:8083'}/login" 
-               style="background: #0F2744; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
-              Login to Bunifu
-            </a>
-          </div>
-
-          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-            <p style="color: #6b7280; font-size: 14px;">
-              This is an automated message. Please do not reply to this email.
-            </p>
-          </div>
-        </div>
-      `
-    } else if (type === 'password_reset') {
-      subject = 'Bunifu - Password Reset'
-      htmlContent = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #0F2744; margin-bottom: 10px;">🎓 Bunifu</h1>
-            <p style="color: #6b7280; font-size: 18px;">Where learning meets creativity</p>
-          </div>
-          
-          <div style="background: #f8fafc; padding: 25px; border-radius: 10px; margin-bottom: 25px;">
-            <h2 style="color: #1f2937; margin-bottom: 15px;">Password Reset Request</h2>
-            <p style="color: #4b5563; line-height: 1.6;">
-              Hi ${name},<br><br>
-              You requested a password reset for your Bunifu account. Your new password is:
-            </p>
-          </div>
-
-          <div style="background: #ffffff; border: 2px solid #e5e7eb; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
-            <h3 style="color: #1f2937; margin-bottom: 15px;">🔐 New Password</h3>
-            <p style="margin: 8px 0;"><strong>Email:</strong> ${email}</p>
-            <p style="margin: 8px 0;"><strong>New Password:</strong> <code style="background: #f3f4f6; padding: 2px 6px; border-radius: 4px;">${password}</code></p>
-          </div>
-
-          <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin-bottom: 25px;">
-            <h4 style="color: #92400e; margin-bottom: 10px;">⚠️ Security Notice</h4>
-            <p style="color: #92400e; margin: 0;">
-              For security reasons, please change this password after logging in. You can update your password in the Settings page.
-            </p>
-          </div>
-
-          <div style="text-align: center; margin-top: 30px;">
-            <a href="${Deno.env.get('SITE_URL') || 'http://localhost:8083'}/login" 
-               style="background: #0F2744; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
-              Login with New Password
-            </a>
-          </div>
-
-          <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-            <p style="color: #6b7280; font-size: 14px;">
-              If you didn't request this password reset, please contact your administrator immediately.
-            </p>
-          </div>
-        </div>
-      `
+    const rate = checkRateLimit(`send-email:${gate.userId ?? "internal"}`, 20, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return new Response(JSON.stringify({ error: "Rate limit exceeded" }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    // Send email using Resend if API key is available
-    const resendApiKey = Deno.env.get('RESEND_API_KEY')
-    
-    if (resendApiKey) {
-      try {
-        const resendResponse = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: 'Bunifu <onboarding@resend.dev>',
-            to: [email],
-            subject: subject,
-            html: htmlContent,
-          }),
-        })
+    const body = await req.json();
+    const email = String(body.email ?? "").trim().toLowerCase();
+    const type = String(body.type ?? "");
+    const name = escapeHtml(String(body.name ?? "").slice(0, 120));
+    // Never accept arbitrary HTML from clients
+    const admissionNumber = escapeHtml(String(body.admissionNumber ?? "").slice(0, 64));
 
-        const resendData = await resendResponse.json()
-        
-        if (!resendResponse.ok) {
-          console.error('Resend API error:', resendData)
-          throw new Error(`Resend API error: ${resendData.message || 'Unknown error'}`)
-        }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return new Response(JSON.stringify({ error: "Invalid email" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-        console.log('Email sent successfully via Resend:', resendData.id)
-        
-        return new Response(
-          JSON.stringify({ 
-            success: true, 
-            message: 'Email sent successfully',
-            emailId: resendData.id
-          }),
-          { 
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 200
-          }
-        )
-      } catch (resendError) {
-        console.error('Failed to send email via Resend:', resendError)
-        // Fall back to just logging the email
+    if (!ALLOWED_TYPES.has(type)) {
+      return new Response(JSON.stringify({ error: "Unsupported email type" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Password in welcome/reset emails may only be sent by internal secret callers
+    const password = body.password != null ? escapeHtml(String(body.password).slice(0, 128)) : "";
+    if ((type === "welcome" || type === "password_reset") && password) {
+      const internal = Deno.env.get("INTERNAL_EMAIL_SECRET") ?? "";
+      const headerSecret = req.headers.get("x-internal-email-secret") ?? "";
+      if (!internal || headerSecret !== internal) {
+        return new Response(JSON.stringify({ error: "Password emails require internal secret" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
     }
 
-    // Fallback: Log the email content for development
-    console.log('Email would be sent (Resend not configured):', {
-      to: email,
-      subject,
-      html: htmlContent
-    })
+    const siteUrl = Deno.env.get("SITE_URL") || "https://bunifu.world";
+    let subject = "";
+    let htmlContent = "";
+
+    if (type === "email_confirmation") {
+      subject = "Welcome to Bunifu - Confirm Your Email";
+      htmlContent = `<p>Hi${name ? ` ${name}` : ""},</p><p>Confirm your Bunifu account via the email from Auth, then <a href="${siteUrl}/login">sign in</a>.</p>`;
+    } else if (type === "welcome") {
+      subject = "Welcome to Bunifu - Your Login Credentials";
+      htmlContent = `<p>Welcome, ${name || "there"}!</p><p>Email: ${escapeHtml(email)}</p>${
+        password ? `<p>Temporary password: <code>${password}</code></p>` : ""
+      }${admissionNumber ? `<p>Admission: ${admissionNumber}</p>` : ""}<p><a href="${siteUrl}/login">Login</a></p>`;
+    } else if (type === "password_reset") {
+      subject = "Bunifu - Password Reset";
+      htmlContent = `<p>Hi ${name || "there"},</p>${
+        password
+          ? `<p>Temporary password: <code>${password}</code></p>`
+          : `<p>Use the Auth reset flow to set a new password.</p>`
+      }<p><a href="${siteUrl}/login">Login</a></p>`;
+    } else if (type === "application_decision") {
+      const decision = escapeHtml(String(body.decision ?? "").slice(0, 32));
+      subject = `Bunifu application ${decision || "update"}`;
+      htmlContent = `<p>Hi ${name || "there"},</p><p>Your application status: <strong>${decision || "updated"}</strong>.</p><p><a href="${siteUrl}/application-status">View status</a></p>`;
+    }
+
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    const from = Deno.env.get("RESEND_FROM") || "Bunifu <onboarding@resend.dev>";
+
+    if (!resendApiKey) {
+      console.log("Email skipped (RESEND_API_KEY not configured):", { to: email, subject, type });
+      return new Response(
+        JSON.stringify({ success: true, message: "Email queued (provider not configured)" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
+      );
+    }
+
+    const resendResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from, to: [email], subject, html: htmlContent }),
+    });
+
+    const resendData = await resendResponse.json();
+    if (!resendResponse.ok) {
+      console.error("Resend API error:", resendData?.message || resendResponse.status);
+      return new Response(JSON.stringify({ success: false, error: "Email send failed" }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: 'Email logged successfully (Resend not configured)',
-        emailContent: htmlContent
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200
-      }
-    )
-
-  } catch (error: any) {
-    return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error?.message || 'Unknown error occurred'
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400
-      }
-    )
+      JSON.stringify({ success: true, message: "Email sent", emailId: resendData.id }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
+    );
+  } catch (error) {
+    console.error("send-email error:", error);
+    return new Response(JSON.stringify({ success: false, error: "Email request failed" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
-})
+});

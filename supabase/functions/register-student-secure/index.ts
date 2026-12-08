@@ -1,80 +1,110 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authenticateRequest, createServiceClient } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 }
 
-// Secure password generation
-function generateSecurePassword(length: number = 12): string {
-  const lowercase = 'abcdefghijklmnopqrstuvwxyz'
-  const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  const numbers = '0123456789'
-  const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?'
-  
-  const allChars = lowercase + uppercase + numbers + symbols
-  
-  let password = ''
-  
-  // Ensure at least one character from each category
-  password += lowercase[Math.floor(Math.random() * lowercase.length)]
-  password += uppercase[Math.floor(Math.random() * uppercase.length)]
-  password += numbers[Math.floor(Math.random() * numbers.length)]
-  password += symbols[Math.floor(Math.random() * symbols.length)]
-  
-  // Fill the rest with random characters
-  for (let i = 4; i < length; i++) {
-    password += allChars[Math.floor(Math.random() * allChars.length)]
+function secureRandomInt(max: number): number {
+  if (max <= 0) return 0;
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0] % max;
+}
+
+function shuffleSecure<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = secureRandomInt(i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  
-  // Shuffle the password
-  return password.split('').sort(() => Math.random() - 0.5).join('')
+  return arr;
+}
+
+function generateSecurePassword(length = 12): string {
+  const lowercase = "abcdefghijklmnopqrstuvwxyz";
+  const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const numbers = "0123456789";
+  const symbols = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+  const allChars = lowercase + uppercase + numbers + symbols;
+
+  const chars: string[] = [
+    lowercase[secureRandomInt(lowercase.length)],
+    uppercase[secureRandomInt(uppercase.length)],
+    numbers[secureRandomInt(numbers.length)],
+    symbols[secureRandomInt(symbols.length)],
+  ];
+
+  for (let i = chars.length; i < length; i++) {
+    chars.push(allChars[secureRandomInt(allChars.length)]);
+  }
+
+  return shuffleSecure(chars).join("");
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const { email, fullName, admissionNumber, classId } = await req.json()
+    const auth = await authenticateRequest(req);
+    if (auth instanceof Response) return auth;
 
-    // Create a Supabase client with the service role key
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
+    const rate = checkRateLimit(`register-student:${auth.user.id}`, 10, 60 * 1000);
+    if (!rate.allowed) {
+      return json({ success: false, error: "Rate limit exceeded" }, 429);
+    }
 
-    // Generate secure password
-    const generatedPassword = generateSecurePassword(12)
+    const service = createServiceClient();
 
-    // Create user account
-    const { data: authData, error: authError } = await supabaseClient.auth.admin.createUser({
-      email: email,
+    const { data: profile } = await service
+      .from("profiles")
+      .select("role")
+      .eq("user_id", auth.user.id)
+      .maybeSingle();
+
+    const role = (profile as { role?: string } | null)?.role;
+    if (!role || !["admin", "super_admin"].includes(role)) {
+      return json({ success: false, error: "Forbidden" }, 403);
+    }
+
+    const { email, fullName, admissionNumber, classId } = await req.json();
+
+    if (!email || !fullName || !admissionNumber || !classId) {
+      return json({ success: false, error: "Invalid request" }, 400);
+    }
+
+    const generatedPassword = generateSecurePassword(12);
+
+    const { data: authData, error: authError } = await service.auth.admin.createUser({
+      email: String(email),
       password: generatedPassword,
-      email_confirm: false, // Don't auto-confirm, let them confirm via email
+      email_confirm: false,
       user_metadata: {
         full_name: fullName,
         admission_number: admissionNumber,
-        class_id: classId
-      }
-    })
+        class_id: classId,
+      },
+    });
 
-    if (authError) {
-      throw new Error(`Failed to create user: ${authError.message}`)
+    if (authError || !authData.user) {
+      console.error("Failed to create user:", authError);
+      return json({ success: false, error: "Failed to register student" }, 500);
     }
 
-    if (!authData.user) {
-      throw new Error('User creation failed - no user data returned')
-    }
-
-    // Send confirmation email with password
-    const siteUrl = Deno.env.get('SITE_URL') || 'https://bunifu.onrender.com'
-    const confirmationUrl = `${siteUrl}/application-status?email=${encodeURIComponent(email)}`
-    
-    const emailSubject = 'Welcome to Bunifu - Your Account is Ready!'
+    const siteUrl = Deno.env.get("SITE_URL") || "https://bunifu.onrender.com";
+    const emailSubject = "Welcome to Bunifu - Your Account is Ready!";
     const emailHtml = `
       <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
         <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
@@ -130,66 +160,43 @@ serve(async (req) => {
           </p>
         </div>
       </div>
-    `
+    `;
 
-    // Send email using Resend
-    const resendApiKey = Deno.env.get('RESEND_API_KEY')
-    
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+
     if (resendApiKey) {
       try {
-        const resendResponse = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
+        const resendResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
           headers: {
-            'Authorization': `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: 'Bunifu <noreply@bunifu.onrender.com>',
+            from: "Bunifu <noreply@bunifu.onrender.com>",
             to: [email],
             subject: emailSubject,
             html: emailHtml,
           }),
-        })
+        });
 
-        const resendData = await resendResponse.json()
-        
         if (!resendResponse.ok) {
-          console.error('Resend API error:', resendData)
-          throw new Error(`Failed to send email: ${resendData.message || 'Unknown error'}`)
+          const resendData = await resendResponse.json();
+          console.error("Resend API error:", resendData);
         }
-
-        console.log('Welcome email sent successfully via Resend:', resendData.id)
       } catch (resendError) {
-        console.error('Failed to send welcome email via Resend:', resendError)
-        // Don't fail the entire process if email fails
+        console.error("Failed to send welcome email via Resend:", resendError);
       }
     }
 
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: 'Student registered successfully and email sent',
-        userId: authData.user.id,
-        email: email
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200
-      }
-    )
-
+    return json({
+      success: true,
+      message: "Student registered successfully and email sent",
+      userId: authData.user.id,
+      email,
+    });
   } catch (error) {
-    console.error('Error in register-student-secure:', error)
-    
-    return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: (error as Error)?.message || 'An unexpected error occurred'
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400
-      }
-    )
+    console.error("Error in register-student-secure:", error);
+    return json({ success: false, error: "An unexpected error occurred" }, 500);
   }
-})
+});

@@ -4,9 +4,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { createPremiumContent } from "@/lib/walletService";
 import { WalletTopUpDialog } from "@/components/wallet/WalletTopUpDialog";
 import { useWallet } from "@/hooks/useWallet";
+import { resolveUserProfile } from "@/lib/resolveUserProfile";
+import { resolveAccessToken } from "@/lib/authTokens";
+import { isSafeHttpsUrl } from "@/lib/safeUrl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -66,10 +71,14 @@ export default function EmployerPortal() {
   }, [user]);
 
   const fetchProfile = async () => {
-    const { data } = await supabase.from("profiles").select("*").eq("user_id", user?.id).single();
+    const data = await resolveUserProfile(user, "*");
     if (data) {
       setProfile(data);
-      setJobForm((f) => ({ ...f, company_name: data.company_name || "", contact_email: data.email || "" }));
+      setJobForm((f) => ({
+        ...f,
+        company_name: data.company_name || "",
+        contact_email: data.email || user?.email || "",
+      }));
     }
   };
 
@@ -87,8 +96,18 @@ export default function EmployerPortal() {
     setSearching(true);
     setSearchResults([]);
     try {
+      const accessToken = await resolveAccessToken();
+      if (!accessToken) {
+        toast({
+          title: "Sign in required",
+          description: "AI talent search needs a live Supabase session.",
+          variant: "destructive",
+        });
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("ai-talent-search", {
         body: { query: searchQuery },
+        headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (error) throw error;
       if (data?.error === 'insufficient_credits') {
@@ -113,6 +132,15 @@ export default function EmployerPortal() {
       toast({ title: "Required fields", description: "Please fill in title, description, and company name.", variant: "destructive" });
       return;
     }
+    const trimmedApplicationUrl = jobForm.application_url.trim();
+    if (trimmedApplicationUrl && !isSafeHttpsUrl(trimmedApplicationUrl)) {
+      toast({
+        title: "Invalid application URL",
+        description: "Use a secure https link with no embedded credentials.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsPostingJob(true);
     try {
       const result = await createPremiumContent("post_employer_ad", {
@@ -122,7 +150,7 @@ export default function EmployerPortal() {
         ad_type: jobForm.ad_type,
         location: jobForm.location,
         salary_range: jobForm.salary_range,
-        application_url: jobForm.application_url,
+        application_url: trimmedApplicationUrl || null,
         contact_email: jobForm.contact_email,
         target_skills: jobForm.target_skills,
       });
@@ -153,19 +181,11 @@ export default function EmployerPortal() {
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto space-y-6 px-3 sm:px-6 py-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold font-bold tracking-tight flex items-center gap-2">
-              <Building className="h-7 w-7 text-orange-600" />
-              Employer Portal
-            </h1>
-            <p className="text-muted-foreground mt-1 font-medium">
-              Find talent, post jobs, and connect with top students
-            </p>
-          </div>
-        </div>
+      <div className="portal-page max-w-6xl mx-auto space-y-6 px-3 sm:px-6 py-6">
+        <PageHeader
+          title="Employer Portal"
+          subtitle="Find talent, post jobs, and connect with top students"
+        />
 
         <Tabs defaultValue="search" className="space-y-4">
           <TabsList className="grid h-auto w-full grid-cols-3 gap-1 p-1">
@@ -185,7 +205,7 @@ export default function EmployerPortal() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-purple-600" />
+                  <Sparkles className="h-5 w-5 text-[#EA580C]" />
                   AI-Powered Talent Search
                 </CardTitle>
                 <CardDescription>
@@ -337,13 +357,10 @@ export default function EmployerPortal() {
           {/* My Listings */}
           <TabsContent value="listings" className="space-y-4">
             {myAds.length === 0 ? (
-              <Card>
-                <CardContent className="text-center py-12">
-                  <Briefcase className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="font-semibold text-lg mb-2">No listings yet</h3>
-                  <p className="text-muted-foreground">Post your first job or event listing to reach students</p>
-                </CardContent>
-              </Card>
+              <EmptyState
+                title="No listings yet"
+                description="Post your first job or event listing to reach students"
+              />
             ) : (
               myAds.map((ad) => (
                 <Card key={ad.id}>

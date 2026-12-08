@@ -51,6 +51,8 @@ import {
 import UniversityManagement from "@/components/admin/UniversityManagement";
 import ClassManagement from "@/components/admin/ClassManagement";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
+import SchoolAdminManagement from "@/components/admin/SchoolAdminManagement";
+import { AppLayout } from "@/components/layout/AppLayout";
 
 interface AdminStats {
   total_users: number;
@@ -124,45 +126,22 @@ const Admin = () => {
     try {
       setLoading(true);
 
-      const { isDemoEmail, DEMO_ACCOUNTS } = await import("@/lib/brand");
-      const { getLocalDemoAccount } = await import("@/lib/demoSession");
-      const demoAccount =
-        getLocalDemoAccount() ||
-        (isDemoEmail(user?.email)
-          ? DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === user.email.toLowerCase())
-          : null);
-      if (demoAccount?.role === "admin") {
-        setIsAdmin(true);
-        setStats({
-          total_users: 0,
-          total_classes: 0,
-          total_join_requests: 0,
-          pending_requests: 0,
-          total_countries: 0,
-          total_universities: 0,
-          total_courses: 0,
-          active_users_today: 0,
-          total_achievements: 0,
-          total_uploads: 0,
-          total_messages: 0,
-          approved_requests: 0,
-          rejected_requests: 0,
-          total_visits: 0,
-          active_today_count: 0,
-        });
-        setActivities([]);
-        return;
-      }
-
+      // SEC-002: no client demo admin bypass — role must come from profiles
       const { data: profile, error } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, university_id')
         .eq('user_id', user.id)
         .single();
 
       if (error) throw error;
 
-      const isAdminUser = profile?.role === 'super_admin' || profile?.role === 'admin';
+      // School admins use /school-admin — system console is super_admin only
+      if (profile?.role === 'admin' && profile?.university_id) {
+        navigate('/school-admin');
+        return;
+      }
+
+      const isAdminUser = profile?.role === 'super_admin';
       setIsAdmin(isAdminUser);
       
       // Only fetch stats if user is admin
@@ -452,38 +431,23 @@ const Admin = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-gray-50 to-gray-100">
-      {/* Admin Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-4">
-              <Shield className="h-8 w-8 text-primary" />
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">Admin Dashboard</h1>
-                <p className="text-sm text-gray-500">Masomo Hub Connect</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Badge variant="outline" className="text-green-600 border-green-600">
-                <Shield className="h-3 w-3 mr-1" />
-                Admin Access
-              </Badge>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={handleLogout}
-              >
-                Logout
-              </Button>
-            </div>
+    <AppLayout variant="admin">
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold text-[#0F172A]">System admin</h1>
+            <p className="text-sm text-[#64748B]">Schools, school admins, users, and content</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-[#166534] border-[#166534]">
+              <Shield className="h-3 w-3 mr-1" />
+              System admin
+            </Badge>
+            <Button variant="outline" size="sm" onClick={handleLogout}>
+              Sign out
+            </Button>
           </div>
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="space-y-6">
 
         {/* Enhanced Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4">
@@ -574,7 +538,7 @@ const Admin = () => {
 
         {/* Comprehensive Management Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto gap-1">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Overview
@@ -593,7 +557,11 @@ const Admin = () => {
             </TabsTrigger>
             <TabsTrigger value="universities" className="flex items-center gap-2">
               <Globe className="h-4 w-4" />
-              Universities
+              Schools
+            </TabsTrigger>
+            <TabsTrigger value="school-admins" className="flex items-center gap-2">
+              <Crown className="h-4 w-4" />
+              School Admins
             </TabsTrigger>
             <TabsTrigger value="content" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
@@ -898,6 +866,10 @@ const Admin = () => {
             <UniversityManagement />
           </TabsContent>
 
+          <TabsContent value="school-admins">
+            <SchoolAdminManagement />
+          </TabsContent>
+
           {/* Classes Tab */}
           <TabsContent value="classes">
             <ClassManagement />
@@ -1135,9 +1107,8 @@ const Admin = () => {
             </div>
           </TabsContent>
         </Tabs>
-        </div>
-      </main>
-    </div>
+      </div>
+    </AppLayout>
   );
 };
 

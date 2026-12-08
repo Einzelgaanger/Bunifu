@@ -15,7 +15,7 @@ export const SECURITY_HEADERS = {
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
     img-src 'self' data: https: blob:;
-    connect-src 'self' https://*.supabase.co https://*.supabase.com https://*.sentry.io;
+    connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.com https://*.sentry.io;
     media-src 'self' blob:;
     object-src 'none';
     base-uri 'self';
@@ -36,10 +36,8 @@ export const RATE_LIMITS = {
 // Input Validation Schemas
 export const VALIDATION_SCHEMAS = {
   email: z.string().email().max(254).toLowerCase().trim(),
-  password: z.string().min(8).max(128).regex(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-    'Password must contain uppercase, lowercase, number, and special character'
-  ),
+  // NIST SP 800-63B: length over composition rules (min 8; prefer 15+ when MFA absent)
+  password: z.string().min(8).max(128),
   name: z.string().min(2).max(100).regex(/^[a-zA-Z\s'-]+$/, 'Invalid characters in name'),
   title: z.string().min(1).max(200).trim(),
   description: z.string().min(1).max(5000).trim(),

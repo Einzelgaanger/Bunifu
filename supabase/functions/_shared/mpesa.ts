@@ -31,3 +31,35 @@ export async function getMpesaToken(): Promise<string> {
 export function isSandboxMode(): boolean {
   return Deno.env.get("MPESA_SANDBOX_MODE") === "true" || !Deno.env.get("MPESA_CONSUMER_KEY");
 }
+
+/** Query Daraja STK push status (confirm before wallet credit). */
+export async function queryStkStatus(
+  accessToken: string,
+  checkoutRequestId: string,
+): Promise<{ ResultCode?: string | number; ResultDesc?: string }> {
+  const shortcode = Deno.env.get("MPESA_SHORTCODE") ?? "174379";
+  const passkey = Deno.env.get("MPESA_PASSKEY");
+  if (!passkey) throw new Error("MPESA_PASSKEY not configured");
+
+  const timestamp = new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14);
+  const password = btoa(`${shortcode}${passkey}${timestamp}`);
+
+  const queryRes = await fetch(`${mpesaBaseUrl()}/mpesa/stkpushquery/v1/query`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      BusinessShortCode: shortcode,
+      Password: password,
+      Timestamp: timestamp,
+      CheckoutRequestID: checkoutRequestId,
+    }),
+  });
+
+  if (!queryRes.ok) {
+    throw new Error(`STK query HTTP ${queryRes.status}`);
+  }
+  return await queryRes.json();
+}

@@ -1,10 +1,10 @@
 /**
  * Bunifu brand — navy + orange + white (formal campus product).
  *
- * Navy = primary structure / trust
- * Orange = energy / CTAs / accent
- * White = surfaces
- * Type: Inter (UI + display) — clean, standard, not playful
+ * Navy = primary structure / trust / default actions
+ * Orange = convert + credits only (navy label on orange fills)
+ * White / ambient = surfaces
+ * Type: Inter
  */
 export const BRAND = {
   name: "Bunifu",
@@ -20,13 +20,13 @@ export const BRAND = {
   world:
     "Campus life for African universities — study, community, and careers in one platform.",
   colors: {
-    /** Dark navy primary (not bright royal blue) */
     blue: "#0F2744",
     blueDeep: "#0A1C33",
     blueSoft: "#E8EEF4",
     blueWash: "#D7E0EA",
     orange: "#F97316",
-    orangeDeep: "#EA580C",
+    /** Accent text / credit glyph — 5.2:1 on white */
+    orangeDeep: "#C2410C",
     orangeSoft: "#FFF7ED",
     orangeWash: "#FFEDD5",
     ink: "#0F172A",
@@ -36,7 +36,14 @@ export const BRAND = {
     ambient: "#F8FAFC",
     soft: "#F1F5F9",
     nearWhite: "#FFFFFF",
-    /** legacy aliases used across CSS/components */
+    success: "#166534",
+    successSoft: "#DCFCE7",
+    warning: "#92400E",
+    warningSoft: "#FEF3C7",
+    danger: "#B91C1C",
+    dangerSoft: "#FEE2E2",
+    sidebarText: "#F1F5F9",
+    /** @deprecated prefer blue / orange / orangeSoft */
     forest: "#0F2744",
     forestHover: "#0A1C33",
     forestSoft: "#163A5F",
@@ -44,25 +51,23 @@ export const BRAND = {
     lime: "#F97316",
     limeBright: "#FB923C",
     limeWash: "#FFF7ED",
-    gold: "#F59E0B",
-    goldWash: "#FEF3C7",
-    goldText: "#92400E",
     softGreenGray: "#F1F5F9",
     paperWarm: "#F8FAFC",
     mutedPortal: "#64748B",
     mutedMarketing: "#64748B",
-    sidebarText: "#F1F5F9",
   },
 } as const;
 
-/** Demo accounts for QA / pitch walkthroughs (password auth). */
+/**
+ * Demo account metadata for QA / pitch walkthroughs.
+ * Passwords are NOT shipped here — see demoAuth (gated, non-production).
+ */
 export const DEMO_ACCOUNTS = [
   {
     id: "student",
     label: "Demo Student",
     description: "Full student portal (Masomo, Ukumbi, Sifa, Ajira…)",
     email: "demo.student@bunifu.local",
-    password: "BunifuDemo2026!",
     role: "student" as const,
     fullName: "Demo Student",
   },
@@ -71,16 +76,14 @@ export const DEMO_ACCOUNTS = [
     label: "Demo Employer",
     description: "Employer portal + job posting flows",
     email: "demo.employer@bunifu.local",
-    password: "BunifuDemo2026!",
     role: "employer" as const,
     fullName: "Demo Employer",
   },
   {
     id: "admin",
     label: "Demo Admin",
-    description: "Admin console access",
+    description: "Admin console (real Auth only; no local bypass)",
     email: "demo.admin@bunifu.local",
-    password: "BunifuDemo2026!",
     role: "admin" as const,
     fullName: "Demo Admin",
   },
@@ -91,9 +94,7 @@ export type DemoAccount = (typeof DEMO_ACCOUNTS)[number];
 export const isDemoEmail = (email?: string | null) =>
   !!email && DEMO_ACCOUNTS.some((a) => a.email.toLowerCase() === email.toLowerCase());
 
-/**
- * Domain photography — campus / learning / careers only.
- */
+/** Domain photography — campus / learning / careers only. */
 export const BRAND_IMAGES = {
   hero:
     "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1920&q=80",

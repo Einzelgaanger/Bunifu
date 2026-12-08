@@ -42,3 +42,10 @@ dev-dist
 stats.html
 bundle-stats.html
 *.tsbuildinfo
+
+# Security audit working files (weakness maps — do not commit)
+security/
+supabase/.temp/
+Untitled
+**/Untitled
+

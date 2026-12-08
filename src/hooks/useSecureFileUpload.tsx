@@ -155,7 +155,7 @@ export const useSecureFileUpload = () => {
 
       // Generate secure filename
       const timestamp = Date.now();
-      const randomId = Math.random().toString(36).substring(2, 15);
+      const randomId = crypto.randomUUID();
       const extension = file.name.split('.').pop();
       const secureFileName = `${timestamp}_${randomId}.${extension}`;
       

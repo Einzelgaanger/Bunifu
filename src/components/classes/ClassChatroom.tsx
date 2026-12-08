@@ -259,7 +259,7 @@ const ClassChatroom = ({ classId, className }: ClassChatroomProps) => {
     setUploadingFile(true);
     try {
       const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const fileName = `${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
       const filePath = `class-chat/${classId}/${fileName}`;
 
       // Upload file to storage

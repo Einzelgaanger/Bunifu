@@ -54,7 +54,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const enterDemoMode = useCallback((accountId: DemoAccount['id']) => {
     setLocalDemoSession(accountId);
     const account = getLocalDemoAccount();
-    if (!account) return;
+    if (!account) {
+      clearLocalDemoSession();
+      return;
+    }
     setUser(makeDemoUser(account));
     setSession(null);
     setIsDemo(true);

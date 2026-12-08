@@ -1,32 +1,59 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authenticateRequest, createServiceClient } from "../_shared/auth.ts";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const { applicationId, decision, adminUserId, rejectionReason } = await req.json()
+    const auth = await authenticateRequest(req);
+    if (auth instanceof Response) return auth;
 
-    // Create a Supabase client with the service role key
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
+    const service = createServiceClient();
 
-    // Get the application details
-    const { data: application, error: appError } = await supabaseClient
-      .from('applications')
+    const { data: profile } = await service
+      .from("profiles")
+      .select("role, university_id")
+      .eq("user_id", auth.user.id)
+      .maybeSingle();
+
+    const role = (profile as { role?: string } | null)?.role;
+    if (!role || !["admin", "super_admin"].includes(role)) {
+      return json({ success: false, error: "Forbidden" }, 403);
+    }
+
+    const body = await req.json();
+    const applicationId = body?.applicationId;
+    const decision = body?.decision;
+    const rejectionReason = body?.rejectionReason;
+
+    if (!applicationId || typeof applicationId !== "string") {
+      return json({ success: false, error: "Invalid request" }, 400);
+    }
+    if (decision !== "approved" && decision !== "rejected") {
+      return json({ success: false, error: "Invalid request" }, 400);
+    }
+
+    const { data: application, error: appError } = await service
+      .from("applications")
       .select(`
         *,
         classes!inner(
+          university_id,
           course_name,
           course_year,
           semester,
@@ -37,54 +64,83 @@ serve(async (req) => {
           )
         )
       `)
-      .eq('id', applicationId)
-      .single()
+      .eq("id", applicationId)
+      .single();
 
     if (appError || !application) {
-      throw new Error('Application not found')
+      return json({ success: false, error: "Application not found" }, 404);
     }
 
-    // Update application status
-    const updateData: any = {
+    const classRow = (application as { classes: { university_id?: string } }).classes;
+    const appUniversityId = classRow?.university_id;
+
+    if (role === "admin") {
+      const adminUniversityId = (profile as { university_id?: string }).university_id;
+      if (!adminUniversityId || !appUniversityId || adminUniversityId !== appUniversityId) {
+        return json({ success: false, error: "Forbidden" }, 403);
+      }
+    }
+
+    const adminUserId = auth.user.id;
+    const updateData: Record<string, unknown> = {
       status: decision,
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
+    };
+
+    if (decision === "approved") {
+      updateData.approved_at = new Date().toISOString();
+      updateData.approved_by = adminUserId;
+    } else {
+      updateData.rejected_at = new Date().toISOString();
+      updateData.rejected_by = adminUserId;
+      updateData.rejection_reason =
+        typeof rejectionReason === "string" && rejectionReason.trim()
+          ? rejectionReason.trim()
+          : "Application rejected";
     }
 
-    if (decision === 'approved') {
-      updateData.approved_at = new Date().toISOString()
-      updateData.approved_by = adminUserId
-    } else if (decision === 'rejected') {
-      updateData.rejected_at = new Date().toISOString()
-      updateData.rejected_by = adminUserId
-      updateData.rejection_reason = rejectionReason || 'Application rejected'
-    }
-
-    const { error: updateError } = await supabaseClient
-      .from('applications')
+    const { error: updateError } = await service
+      .from("applications")
       .update(updateData)
-      .eq('id', applicationId)
+      .eq("id", applicationId);
 
     if (updateError) {
-      throw new Error(`Failed to update application: ${updateError.message}`)
+      console.error("Failed to update application:", updateError);
+      return json({ success: false, error: "Failed to update application" }, 500);
     }
 
-    // Get user email for notification
-    const { data: userData, error: userError } = await supabaseClient.auth.admin.getUserById(application.user_id)
-    
-    if (userError || !userData.user) {
-      throw new Error('User not found')
+    const { data: userData, error: userError } = await service.auth.admin.getUserById(
+      (application as { user_id: string }).user_id,
+    );
+
+    if (userError || !userData.user?.email) {
+      console.error("User lookup failed:", userError);
+      return json({
+        success: true,
+        message: `Application ${decision} successfully`,
+        applicationId,
+        emailSent: false,
+      });
     }
 
-    const userEmail = userData.user.email!
-    const userName = application.full_name
+    const userEmail = userData.user.email;
+    const userName = (application as { full_name: string }).full_name;
+    const classes = (application as {
+      classes: {
+        course_name: string;
+        course_year: number;
+        semester: string;
+        course_group: string;
+        universities: { name: string; countries: { name: string } };
+      };
+    }).classes;
 
-    // Send notification email
-    const siteUrl = Deno.env.get('SITE_URL') || 'https://bunifu.onrender.com'
-    let emailSubject = ''
-    let emailHtml = ''
+    const siteUrl = Deno.env.get("SITE_URL") || "https://bunifu.onrender.com";
+    let emailSubject = "";
+    let emailHtml = "";
 
-    if (decision === 'approved') {
-      emailSubject = '🎉 Application Approved - Welcome to Bunifu!'
+    if (decision === "approved") {
+      emailSubject = "🎉 Application Approved - Welcome to Bunifu!";
       emailHtml = `
         <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
           <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
@@ -105,18 +161,18 @@ serve(async (req) => {
             
             <p style="color: #4b5563; line-height: 1.6; font-size: 16px; margin-bottom: 20px;">
               Hi ${userName}!<br><br>
-              Great news! Your application to join <strong>${application.classes.course_name}</strong> has been approved by your administrator.
+              Great news! Your application to join <strong>${classes.course_name}</strong> has been approved by your administrator.
             </p>
             
             <div style="background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 20px 0;">
               <h3 style="color: #065f46; margin-bottom: 15px; font-size: 18px; font-weight: 600; font-family: 'Inter', sans-serif;">📚 Your Class Details</h3>
               <div style="color: #065f46; font-size: 14px;">
-                <p style="margin: 5px 0;"><strong>Course:</strong> ${application.classes.course_name}</p>
-                <p style="margin: 5px 0;"><strong>Year:</strong> ${application.classes.course_year}</p>
-                <p style="margin: 5px 0;"><strong>Semester:</strong> ${application.classes.semester}</p>
-                <p style="margin: 5px 0;"><strong>Group:</strong> ${application.classes.course_group}</p>
-                <p style="margin: 5px 0;"><strong>University:</strong> ${application.classes.universities.name}</p>
-                <p style="margin: 5px 0;"><strong>Country:</strong> ${application.classes.universities.countries.name}</p>
+                <p style="margin: 5px 0;"><strong>Course:</strong> ${classes.course_name}</p>
+                <p style="margin: 5px 0;"><strong>Year:</strong> ${classes.course_year}</p>
+                <p style="margin: 5px 0;"><strong>Semester:</strong> ${classes.semester}</p>
+                <p style="margin: 5px 0;"><strong>Group:</strong> ${classes.course_group}</p>
+                <p style="margin: 5px 0;"><strong>University:</strong> ${classes.universities.name}</p>
+                <p style="margin: 5px 0;"><strong>Country:</strong> ${classes.universities.countries.name}</p>
               </div>
             </div>
             
@@ -132,9 +188,13 @@ serve(async (req) => {
             </p>
           </div>
         </div>
-      `
+      `;
     } else {
-      emailSubject = 'Application Status Update - Bunifu'
+      const reason =
+        typeof rejectionReason === "string" && rejectionReason.trim()
+          ? rejectionReason.trim()
+          : "";
+      emailSubject = "Application Status Update - Bunifu";
       emailHtml = `
         <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);">
           <div style="text-align: center; margin-bottom: 30px; padding: 30px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
@@ -158,12 +218,12 @@ serve(async (req) => {
               Thank you for your interest in joining Bunifu. Unfortunately, your application was not approved at this time.
             </p>
             
-            ${rejectionReason ? `
+            ${reason ? `
             <div style="background: #fef2f2; border: 2px solid #fecaca; border-radius: 12px; padding: 20px; margin: 20px 0;">
               <h3 style="color: #991b1b; margin-bottom: 10px; font-size: 16px; font-weight: 600; font-family: 'Inter', sans-serif;">Reason:</h3>
-              <p style="color: #991b1b; margin: 0; font-size: 14px;">${rejectionReason}</p>
+              <p style="color: #991b1b; margin: 0; font-size: 14px;">${reason}</p>
             </div>
-            ` : ''}
+            ` : ""}
             
             <div style="text-align: center; margin: 25px 0;">
               <a href="${siteUrl}/" 
@@ -177,65 +237,47 @@ serve(async (req) => {
             </p>
           </div>
         </div>
-      `
+      `;
     }
 
-    // Send email using Resend
-    const resendApiKey = Deno.env.get('RESEND_API_KEY')
-    
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    let emailSent = false;
+
     if (resendApiKey) {
       try {
-        const resendResponse = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
+        const resendResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
           headers: {
-            'Authorization': `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: 'Bunifu <noreply@bunifu.onrender.com>',
+            from: "Bunifu <noreply@bunifu.onrender.com>",
             to: [userEmail],
             subject: emailSubject,
             html: emailHtml,
           }),
-        })
+        });
 
-        const resendData = await resendResponse.json()
-        
-        if (!resendResponse.ok) {
-          console.error('Resend API error:', resendData)
+        if (resendResponse.ok) {
+          emailSent = true;
         } else {
-          console.log('Application notification email sent successfully:', resendData.id)
+          const resendData = await resendResponse.json();
+          console.error("Resend API error:", resendData);
         }
       } catch (resendError) {
-        console.error('Failed to send notification email:', resendError)
+        console.error("Failed to send notification email:", resendError);
       }
     }
 
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: `Application ${decision} successfully`,
-        applicationId: applicationId,
-        emailSent: true
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200
-      }
-    )
-
+    return json({
+      success: true,
+      message: `Application ${decision} successfully`,
+      applicationId,
+      emailSent,
+    });
   } catch (error) {
-    console.error('Error in approve-application-secure:', error)
-    
-    return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: (error as Error)?.message || 'An unexpected error occurred'
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400
-      }
-    )
+    console.error("Error in approve-application-secure:", error);
+    return json({ success: false, error: "An unexpected error occurred" }, 500);
   }
-})
+});

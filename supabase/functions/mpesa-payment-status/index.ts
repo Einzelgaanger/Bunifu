@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { handleOptions, jsonResponse } from "../_shared/cors.ts";
 import { authenticateRequest, createServiceClient } from "../_shared/auth.ts";
-import { getMpesaToken, isSandboxMode, mpesaBaseUrl } from "../_shared/mpesa.ts";
+import { getMpesaToken, isSandboxMode, queryStkStatus } from "../_shared/mpesa.ts";
 
 serve(async (req) => {
   const options = handleOptions(req);
@@ -45,27 +45,8 @@ serve(async (req) => {
     if (!isSandboxMode() && intent.checkout_request_id) {
       try {
         const token = await getMpesaToken();
-        const shortcode = Deno.env.get("MPESA_SHORTCODE") ?? "174379";
-        const passkey = Deno.env.get("MPESA_PASSKEY")!;
-        const timestamp = new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14);
-        const password = btoa(`${shortcode}${passkey}${timestamp}`);
-
-        const queryRes = await fetch(`${mpesaBaseUrl()}/mpesa/stkpushquery/v1/query`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            BusinessShortCode: shortcode,
-            Password: password,
-            Timestamp: timestamp,
-            CheckoutRequestID: intent.checkout_request_id,
-          }),
-        });
-
-        const queryData = await queryRes.json();
-        if (queryData.ResultCode === "0") {
+        const queryData = await queryStkStatus(token, intent.checkout_request_id);
+        if (String(queryData.ResultCode) === "0") {
           // Callback may not have arrived yet — mark completed if M-Pesa confirms
           const receipt = `STK-${intent.checkout_request_id}`;
           await service.rpc("credit_wallet", {
