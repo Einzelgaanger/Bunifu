@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { handleOptions, jsonResponse } from "../_shared/cors.ts";
 import { authenticateRequest, createServiceClient, spendCredits } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 serve(async (req) => {
   const options = handleOptions(req);
@@ -9,6 +10,11 @@ serve(async (req) => {
   try {
     const auth = await authenticateRequest(req);
     if (auth instanceof Response) return auth;
+
+    const rate = checkRateLimit(`ai-collab:${auth.user.id}`, 10, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return jsonResponse({ error: "Rate limit exceeded" }, 429);
+    }
 
     const body = await req.json().catch(() => ({}));
     const userId = body.user_id ?? auth.user.id;

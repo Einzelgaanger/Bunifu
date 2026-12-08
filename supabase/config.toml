@@ -23,3 +23,15 @@ verify_jwt = true
 
 [functions.mpesa-callback]
 verify_jwt = false
+
+[functions.send-email]
+verify_jwt = true
+
+[functions.approve-application-secure]
+verify_jwt = true
+
+[functions.register-student-secure]
+verify_jwt = true
+
+[functions.create-school-admin]
+verify_jwt = true
